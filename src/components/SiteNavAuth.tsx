@@ -38,20 +38,27 @@ export function SiteNavAuth({ variant = "inline" }: Props) {
   }
 
   if (variant === "menu") {
-    if (!user) return null;
     return (
       <>
         <div className={styles.menuDivider} role="separator" />
-        <PrefetchIntentLink
-          href="/radar?tab=watchlist"
-          className={styles.menuItem}
-          role="menuitem"
-        >
-          Watchlist
-        </PrefetchIntentLink>
-        <PrefetchIntentLink href="/account" className={styles.menuItem} role="menuitem">
-          Account
-        </PrefetchIntentLink>
+        {user ? (
+          <>
+            <PrefetchIntentLink
+              href="/radar?tab=watchlist"
+              className={styles.menuItem}
+              role="menuitem"
+            >
+              Watchlist
+            </PrefetchIntentLink>
+            <PrefetchIntentLink href="/account" className={styles.menuItem} role="menuitem">
+              Account
+            </PrefetchIntentLink>
+          </>
+        ) : (
+          <PrefetchIntentLink href={signInHref} className={styles.menuItem} role="menuitem">
+            Sign in free
+          </PrefetchIntentLink>
+        )}
       </>
     );
   }

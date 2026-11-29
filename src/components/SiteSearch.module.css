@@ -258,6 +258,46 @@
     max-width: none;
   }
 
+  .panel {
+    left: 50%;
+    right: auto;
+    width: min(420px, calc(100vw - 56px));
+    max-width: calc(100vw - 56px);
+    transform: translateX(-50%);
+    max-height: min(56vh, 420px);
+  }
+
+  .meta {
+    padding: 6px 10px 7px;
+    font-size: 10px;
+  }
+
+  .rowWithAction {
+    gap: 4px;
+    padding: 7px 8px 7px 10px;
+  }
+
+  .row {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .rowTitle {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .rowSub {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .badge {
+    margin-right: 6px;
+    font-size: 9px;
+  }
+
   .inputHero {
     height: 50px;
     padding: 0 14px;

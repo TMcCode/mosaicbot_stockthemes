@@ -349,23 +349,12 @@
     margin-left: 0;
   }
 
-  /* Guests: Sign in free · Browse · theme. Signed-in: Watchlist/Account stay in Browse. */
-  .authInline {
+  /* Mobile nav stays compact: auth lives inside Browse. */
+  .authInline,
+  .authMobileGuest {
     display: none;
   }
 
-  .authMobileGuest {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    gap: 8px;
-  }
-
-  .authMobileGuestLink {
-    font-size: 12px;
-  }
-
-  /* Mobile: · sits after Sign in free, not after Browse. */
   .sepBeforeTheme {
     display: none;
   }
@@ -395,7 +384,8 @@
   }
 
   .searchSlot {
-    max-width: none;
+    flex: 0 1 168px;
+    max-width: 168px;
   }
 
   .links a,
