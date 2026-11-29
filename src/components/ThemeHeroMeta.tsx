@@ -10,6 +10,7 @@ import styles from "./ThemeHeroMeta.module.css";
 type Props = {
   /** Public one-liner (“what is this”) — shown to everyone when present. */
   intro?: string | null;
+  /** Unused in UI (map already shows membership); kept so callers need not change. */
   tickerCount?: number | null;
   totalMarketCapUsd?: number;
   rank10d: Theme10DRankSnapshot | null;
@@ -46,7 +47,6 @@ function MetaRow({ items }: { items: ReactNode[] }) {
 
 export function ThemeHeroMeta({
   intro,
-  tickerCount,
   totalMarketCapUsd,
   rank10d,
   ranksPending,
@@ -56,7 +56,6 @@ export function ThemeHeroMeta({
   const introText = intro?.trim() ?? "";
   const hasIntro = Boolean(introText);
   const hasMcap = totalMarketCapUsd != null && totalMarketCapUsd > 0;
-  const showTickers = tickerCount != null;
   const showRanks = rank10d != null;
   const groupKey = groupSlug?.trim() ?? "";
   const groupLabel = groupName?.trim() ?? "";
@@ -67,19 +66,11 @@ export function ThemeHeroMeta({
     rank10d!.groupTotal != null &&
     showGroupLink;
 
-  if (!hasIntro && !showTickers && !hasMcap && !showRanks && !showGroupLink) {
+  if (!hasIntro && !hasMcap && !showRanks && !showGroupLink) {
     return null;
   }
 
   const statsItems: ReactNode[] = [];
-  if (showTickers) {
-    statsItems.push(
-      <>
-        <strong>{tickerCount!.toLocaleString()}</strong>
-        {` ${tickerCount === 1 ? "ticker" : "tickers"}`}
-      </>,
-    );
-  }
   if (hasMcap) {
     statsItems.push(
       <>

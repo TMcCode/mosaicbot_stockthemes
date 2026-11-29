@@ -188,9 +188,7 @@
 }
 
 .themeHeroAreas {
-  /* Rail sits beside title only — do NOT span into the factor row. Spanning
-     left an empty band under the guest unlock box (map ended, factor cell
-     empty, chart still pushed down). Factor stacks under title on the left. */
+  /* Guests: map beside title only (no empty factor cell under unlock). */
   grid-template-areas:
     "title rail"
     "factor ."
@@ -198,6 +196,15 @@
   grid-template-rows: auto auto auto;
   align-content: start;
   align-items: start;
+}
+
+/* Signed-in: Factor Profile is mounted → put it beside the treemap again. */
+.themeHeroAreas:has(> .themeHeroFactorArea) {
+  grid-template-areas:
+    "title rail"
+    "factor rail"
+    "thesis thesis";
+  align-items: stretch;
 }
 
 .themeHeroAreas > .themeHeroTitleArea {
@@ -237,6 +244,12 @@
   min-height: 0;
   width: 100%;
   max-width: 720px;
+}
+
+.themeHeroAreas:has(> .themeHeroFactorArea) .heroFactorSlot {
+  flex: 1 1 auto;
+  height: 100%;
+  align-self: stretch;
 }
 
 .heroGridGroupDetail .heroSummarySlot {
@@ -2337,8 +2350,10 @@ a.secondary {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .heroGridThemeDetail .heroFactorSlot {
+  .heroGridThemeDetail .heroFactorSlot,
+  .themeHeroAreas:has(> .themeHeroFactorArea) .heroFactorSlot {
     flex: none;
+    height: auto;
     max-width: 100%;
   }
 
@@ -2347,7 +2362,8 @@ a.secondary {
     width: 100%;
   }
 
-  .themeHeroAreas {
+  .themeHeroAreas,
+  .themeHeroAreas:has(> .themeHeroFactorArea) {
     grid-template-areas:
       "title"
       "thesis"
@@ -2355,6 +2371,7 @@ a.secondary {
       "factor";
     grid-template-rows: none;
     gap: 10px;
+    align-items: stretch;
   }
 
   .themeHeroAreas > .themeHeroTitleArea {
