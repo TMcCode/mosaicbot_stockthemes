@@ -100,6 +100,15 @@
   text-decoration: underline;
 }
 
+.lanes {
+  display: flex;
+  flex-direction: column;
+}
+
+.lanes .viewport + .viewport {
+  border-top: 1px solid var(--button-secondary-border);
+}
+
 .viewport {
   overflow: hidden;
   touch-action: pan-y;
@@ -137,7 +146,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 8px 14px;
 }
 
 .chip {
@@ -193,7 +202,7 @@
 
   .sequence {
     gap: 8px;
-    padding: 8px 10px;
+    padding: 6px 10px;
   }
 
   .chip {
