@@ -19,6 +19,7 @@ import {
   collectHomeWatchlistEnrichSlugs,
 } from "@/lib/buildWatchlistRadarEnrich";
 import { collapseFeedGroupFlippers } from "@/lib/collapseFeedGroupFlippers";
+import { getCompareThemesCached } from "@/lib/getCompareThemesCached";
 import { getHomeFeedCached } from "@/lib/getHomeFeedCached";
 import { getHomeRadarCached } from "@/lib/getHomeRadarCached";
 import { getManifestCached } from "@/lib/getManifestCached";
@@ -50,6 +51,7 @@ export async function HomeDeferredBand() {
   const [
     { manifest },
     homeFeedRes,
+    compareRes,
     radarRes,
     motionsRes,
     mostTalkedRes,
@@ -58,6 +60,8 @@ export async function HomeDeferredBand() {
   ] = await Promise.all([
     getManifestCached(),
     getHomeFeedCached().catch(() => null),
+    // Build/SSR only — pickExploreGroups keeps slug→1M on chips; full corpus stays off the client.
+    getCompareThemesCached().catch(() => null),
     getHomeRadarCached().catch(() => null),
     getThemesInMotionCached().catch(() => null),
     getMostTalkedAboutCached().catch(() => null),
@@ -113,15 +117,15 @@ export async function HomeDeferredBand() {
           homeNews,
         )
       : radarCompanyNames;
-  // Skip compare_themes (~1MB): explore still samples groups from manifest; 1M chips
-  // stay null until a dedicated slim enrich sidecar exists. Watchlist enrich keeps thesis.
-  const exploreGroups = pickExploreGroups(manifest, []);
+  // Enrich 1M chips from compare server-side only — never pass the ~1MB corpus to the client.
+  const exploreGroups = pickExploreGroups(manifest, compareRes?.bundle?.rows ?? []);
   const feedThemeSlugs = homeFeedDisplay.flatMap((slot) => {
     const events = [slot.lead, ...(slot.siblings || [])];
     return events
       .map((e) => String(e.theme_slug || "").trim())
       .filter(Boolean);
   });
+  // Thesis-only enrich (skip full compare on watchlist cards — same home-weight tradeoff).
   const watchlistEnrichBySlug = buildWatchlistRadarEnrichBySlug(null, homeThesisBySlug, {
     slugAllowlist: collectHomeWatchlistEnrichSlugs({
       radar: homeRadar,

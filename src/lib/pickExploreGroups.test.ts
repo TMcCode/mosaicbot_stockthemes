@@ -79,6 +79,23 @@ describe("pickExploreGroups", () => {
     }
   });
 
+  it("fills return_1m from compare rows when present", () => {
+    const now = new Date("2026-09-24T15:00:00Z");
+    const compareRows = themes.map((t, i) => ({
+      slug: t.slug,
+      name: t.name,
+      group_slug: t.group_slug,
+      compare_returns: {
+        source: "test",
+        columns: ["1M"],
+        metrics: { "1M": i === 0 ? 3.5 : -1.25 },
+      },
+    }));
+    const out = pickExploreGroups(manifest, compareRows as never, { now });
+    const vals = out.flatMap((g) => g.themes.map((t) => t.return_1m));
+    expect(vals.every((v) => v != null && Number.isFinite(v))).toBe(true);
+  });
+
   it("changes draw across calendar days (ET)", () => {
     const d1 = pickExploreGroups(manifest, [], {
       now: new Date("2026-09-24T15:00:00Z"),
