@@ -27,6 +27,33 @@ const HomeCloseMoversBoard = dynamic(
 );
 
 const CLOSE_BOARD_STORAGE_KEY = "st-home-close-movers-expanded";
+/** ET calendar day the expand/collapse preference applies to — new day → open by default. */
+const CLOSE_BOARD_DAY_KEY = "st-home-close-movers-expanded-day";
+
+function etCalendarDay(at: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
+}
+
+/** Expanded after close unless the user collapsed it earlier *today* (ET). */
+function readCloseBoardExpanded(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const today = etCalendarDay();
+    if (window.localStorage.getItem(CLOSE_BOARD_DAY_KEY) !== today) {
+      window.localStorage.setItem(CLOSE_BOARD_DAY_KEY, today);
+      window.localStorage.setItem(CLOSE_BOARD_STORAGE_KEY, "1");
+      return true;
+    }
+    return window.localStorage.getItem(CLOSE_BOARD_STORAGE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Wall-clock seconds for one full marquee loop (higher = slower).
@@ -326,14 +353,13 @@ export function HomeTopMoversTicker({
   closeBoard = null,
 }: Props) {
   const hasCloseBoard = Boolean(closeBoard?.top.length || closeBoard?.bottom.length);
-  const [boardExpanded, setBoardExpanded] = useState(() => {
-    if (typeof window === "undefined") return true;
-    try {
-      return window.localStorage.getItem(CLOSE_BOARD_STORAGE_KEY) !== "0";
-    } catch {
-      return true;
-    }
-  });
+  const [boardExpanded, setBoardExpanded] = useState(readCloseBoardExpanded);
+
+  // Close board can arrive after first paint — reopen for a new ET day if still collapsed from yesterday.
+  useEffect(() => {
+    if (!hasCloseBoard) return;
+    setBoardExpanded(readCloseBoardExpanded());
+  }, [hasCloseBoard]);
 
   const [hoverPaused, setHoverPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -384,6 +410,7 @@ export function HomeTopMoversTicker({
                 setBoardExpanded((v) => {
                   const next = !v;
                   try {
+                    window.localStorage.setItem(CLOSE_BOARD_DAY_KEY, etCalendarDay());
                     window.localStorage.setItem(
                       CLOSE_BOARD_STORAGE_KEY,
                       next ? "1" : "0",
