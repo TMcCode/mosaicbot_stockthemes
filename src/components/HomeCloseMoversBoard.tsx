@@ -15,14 +15,26 @@ function fmtPct(v: number | undefined): string {
   return `${sign}${v.toFixed(2)}%`;
 }
 
-function ThemeRow({ row }: { row: CloseMoversBoardRow }) {
-  const [blurbOpen, setBlurbOpen] = useState(false);
+function rowKey(row: CloseMoversBoardRow): string {
+  return `${row.tier}-${row.slug}`;
+}
+
+function ThemeRow({
+  row,
+  blurbOpen,
+  onToggleBlurb,
+}: {
+  row: CloseMoversBoardRow;
+  blurbOpen: boolean;
+  onToggleBlurb: () => void;
+}) {
   const hasBlurb = Boolean(row.blurb?.trim());
   const label = themeDisplayLabel(row.name);
   const heat =
     row.returnPct != null && Number.isFinite(row.returnPct)
       ? trendingReturnHeatStyle(row.returnPct)
       : undefined;
+  const blurbId = `close-mover-blurb-${rowKey(row)}`;
 
   return (
     <li className={styles.row}>
@@ -47,23 +59,19 @@ function ThemeRow({ row }: { row: CloseMoversBoardRow }) {
             type="button"
             className={styles.newsToggle}
             aria-expanded={blurbOpen}
-            aria-controls={`close-mover-blurb-${row.tier}-${row.slug}`}
+            aria-controls={blurbId}
             aria-label={
               blurbOpen ? `Hide why ${label} moved` : `Show why ${label} moved`
             }
             title={blurbOpen ? "Hide why" : "Why it moved"}
-            onClick={() => setBlurbOpen((v) => !v)}
+            onClick={onToggleBlurb}
           >
             {blurbOpen ? "−" : "+"}
           </button>
         ) : null}
       </div>
       {hasBlurb && blurbOpen ? (
-        <div
-          id={`close-mover-blurb-${row.tier}-${row.slug}`}
-          className={styles.blurb}
-          role="note"
-        >
+        <div id={blurbId} className={styles.blurb} role="note">
           {row.blurb}
         </div>
       ) : null}
@@ -77,22 +85,44 @@ type Props = {
 
 /** Body only — lives inside the Top movers today shell when expanded. */
 export function HomeCloseMoversBoard({ board }: Props) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
+  const toggle = (key: string) => {
+    setOpenKey((cur) => (cur === key ? null : key));
+  };
+
   return (
     <div id="home-close-movers-board" className={styles.columns}>
       <div className={styles.column}>
         <span className={styles.colLabel}>Top {board.top.length}</span>
         <ul className={styles.list}>
-          {board.top.map((row) => (
-            <ThemeRow key={`t-${row.slug}`} row={row} />
-          ))}
+          {board.top.map((row) => {
+            const key = rowKey(row);
+            return (
+              <ThemeRow
+                key={`t-${row.slug}`}
+                row={row}
+                blurbOpen={openKey === key}
+                onToggleBlurb={() => toggle(key)}
+              />
+            );
+          })}
         </ul>
       </div>
       <div className={styles.column}>
         <span className={styles.colLabel}>Bottom {board.bottom.length}</span>
         <ul className={styles.list}>
-          {board.bottom.map((row) => (
-            <ThemeRow key={`b-${row.slug}`} row={row} />
-          ))}
+          {board.bottom.map((row) => {
+            const key = rowKey(row);
+            return (
+              <ThemeRow
+                key={`b-${row.slug}`}
+                row={row}
+                blurbOpen={openKey === key}
+                onToggleBlurb={() => toggle(key)}
+              />
+            );
+          })}
         </ul>
       </div>
     </div>
