@@ -11,6 +11,7 @@ import { isCloseMoversBoardWindow } from "@/lib/closeMoversBoardWindow";
 import type { TopMoverTickerItem, TopMoverTickerPeriod } from "@/lib/buildTopMoversTicker";
 import type { ServerCompareSeed } from "@/hooks/useLiveCompareBundles";
 import { fetchHomeCloseMoverBlurbsBrowser } from "@/lib/fetchHomeCloseMoverBlurbsBrowser";
+import type { HomeCloseMoverBlurbsV0 } from "@/types/home_close_mover_blurbs.v0";
 import type { HomeTopMoversV0 } from "@/types/home_top_movers.v0";
 
 type Props = {
@@ -44,6 +45,7 @@ export function HomeTopMoversWithCloseBoard({
   serverTopMovers = null,
 }: Props) {
   const [board, setBoard] = useState<CloseMoversBoardPayload | null>(null);
+  const [blurbs, setBlurbs] = useState<HomeCloseMoverBlurbsV0 | null>(null);
   const [wantBoard, setWantBoard] = useState(false);
 
   useEffect(() => {
@@ -55,18 +57,27 @@ export function HomeTopMoversWithCloseBoard({
     return () => window.clearInterval(id);
   }, []);
 
+  // Paint chips immediately from movers; attach blurbs when the (session-cached) fetch returns.
+  useEffect(() => {
+    if (!wantBoard || period === "10D") {
+      setBoard(null);
+      return;
+    }
+    setBoard(buildCloseMoversBoard(items, blurbs, { n: 15 }));
+  }, [wantBoard, period, items, blurbs]);
+
   useEffect(() => {
     if (!wantBoard || period === "10D") return;
     let cancelled = false;
     void (async () => {
-      const blurbs = await fetchHomeCloseMoverBlurbsBrowser();
-      if (cancelled) return;
-      setBoard(buildCloseMoversBoard(items, blurbs, { n: 15 }));
+      const next = await fetchHomeCloseMoverBlurbsBrowser();
+      if (cancelled || !next) return;
+      setBlurbs(next);
     })();
     return () => {
       cancelled = true;
     };
-  }, [wantBoard, period, items]);
+  }, [wantBoard, period]);
 
   const activeBoard = wantBoard && period !== "10D" ? board : null;
 
