@@ -54,7 +54,7 @@ type Props = {
   /** Pre-formatted on the server to avoid locale hydration mismatches. */
   asOfLabel?: string;
   /**
-   * Post-close top/bottom 10 (+ news). Same “Top movers today” shell:
+   * Post-close top/bottom 15 (+ why-moved blurbs). Same “Top movers today” shell:
    * expanded = board, collapsed = marquee ticker.
    */
   closeBoard?: CloseMoversBoardPayload | null;

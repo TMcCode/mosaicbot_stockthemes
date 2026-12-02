@@ -10,7 +10,7 @@ import {
 import { isCloseMoversBoardWindow } from "@/lib/closeMoversBoardWindow";
 import type { TopMoverTickerItem, TopMoverTickerPeriod } from "@/lib/buildTopMoversTicker";
 import type { ServerCompareSeed } from "@/hooks/useLiveCompareBundles";
-import { fetchRadarNewsBrowser } from "@/lib/fetchRadarNewsBrowser";
+import { fetchHomeCloseMoverBlurbsBrowser } from "@/lib/fetchHomeCloseMoverBlurbsBrowser";
 import type { HomeTopMoversV0 } from "@/types/home_top_movers.v0";
 
 type Props = {
@@ -59,9 +59,9 @@ export function HomeTopMoversWithCloseBoard({
     if (!wantBoard || period === "10D") return;
     let cancelled = false;
     void (async () => {
-      const news = await fetchRadarNewsBrowser();
+      const blurbs = await fetchHomeCloseMoverBlurbsBrowser();
       if (cancelled) return;
-      setBoard(buildCloseMoversBoard(items, news, { n: 10, maxHeadlines: 2 }));
+      setBoard(buildCloseMoversBoard(items, blurbs, { n: 15 }));
     })();
     return () => {
       cancelled = true;

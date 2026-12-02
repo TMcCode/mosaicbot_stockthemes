@@ -16,8 +16,8 @@ function fmtPct(v: number | undefined): string {
 }
 
 function ThemeRow({ row }: { row: CloseMoversBoardRow }) {
-  const [newsOpen, setNewsOpen] = useState(false);
-  const hasNews = row.headlines.length > 0;
+  const [blurbOpen, setBlurbOpen] = useState(false);
+  const hasBlurb = Boolean(row.blurb?.trim());
   const label = themeDisplayLabel(row.name);
   const heat =
     row.returnPct != null && Number.isFinite(row.returnPct)
@@ -42,40 +42,29 @@ function ThemeRow({ row }: { row: CloseMoversBoardRow }) {
           <span className={styles.name}>{label}</span>
           <span className={styles.pct}>{fmtPct(row.returnPct)}</span>
         </Link>
-        {hasNews ? (
+        {hasBlurb ? (
           <button
             type="button"
             className={styles.newsToggle}
-            aria-expanded={newsOpen}
-            aria-controls={`close-mover-news-${row.tier}-${row.slug}`}
+            aria-expanded={blurbOpen}
+            aria-controls={`close-mover-blurb-${row.tier}-${row.slug}`}
             aria-label={
-              newsOpen
-                ? `Hide news for ${label}`
-                : `Show ${row.headlines.length} news for ${label}`
+              blurbOpen ? `Hide why ${label} moved` : `Show why ${label} moved`
             }
-            title={newsOpen ? "Hide news" : "Show news"}
-            onClick={() => setNewsOpen((v) => !v)}
+            title={blurbOpen ? "Hide why" : "Why it moved"}
+            onClick={() => setBlurbOpen((v) => !v)}
           >
-            {newsOpen ? "−" : "+"}
+            {blurbOpen ? "−" : "+"}
           </button>
         ) : null}
       </div>
-      {hasNews && newsOpen ? (
-        <ul
-          id={`close-mover-news-${row.tier}-${row.slug}`}
-          className={styles.headlines}
+      {hasBlurb && blurbOpen ? (
+        <p
+          id={`close-mover-blurb-${row.tier}-${row.slug}`}
+          className={styles.blurb}
         >
-          {row.headlines.map((h) => (
-            <li key={h.url} className={styles.headline}>
-              <a href={h.url} target="_blank" rel="noopener noreferrer">
-                {h.title}
-                {h.sourceName ? (
-                  <span className={styles.source}>· {h.sourceName}</span>
-                ) : null}
-              </a>
-            </li>
-          ))}
-        </ul>
+          {row.blurb}
+        </p>
       ) : null}
     </li>
   );
