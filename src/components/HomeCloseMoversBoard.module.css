@@ -140,10 +140,11 @@
   padding-top: 1px;
 }
 
+/* div (not p): home `.intro p` is 18px and would win over a single module class. */
 .blurb {
   margin: 0;
   padding: 0 2px 0 8px;
-  font-size: 9px;
+  font-size: 8px;
   line-height: 1.35;
   font-weight: 400;
   color: var(--text-muted);
@@ -209,7 +210,7 @@
 
   .blurb {
     padding-left: 6px;
-    font-size: 8px;
+    font-size: 7px;
     line-height: 1.3;
   }
 }

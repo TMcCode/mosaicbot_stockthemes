@@ -59,12 +59,13 @@ function ThemeRow({ row }: { row: CloseMoversBoardRow }) {
         ) : null}
       </div>
       {hasBlurb && blurbOpen ? (
-        <p
+        <div
           id={`close-mover-blurb-${row.tier}-${row.slug}`}
           className={styles.blurb}
+          role="note"
         >
           {row.blurb}
-        </p>
+        </div>
       ) : null}
     </li>
   );
