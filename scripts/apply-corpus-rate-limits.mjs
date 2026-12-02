@@ -34,6 +34,7 @@ const API = "https://api.cloudflare.com/client/v4";
 const COMBINED = {
   description: "stockthemes corpus scrape guard",
   // JSON / Tier B only — not HTML. Busy theme pages can easily exceed 30/10s.
+  // Also covers public Stock Context JSON (browsers use baked /chart-data; CI uses R2).
   expression: [
     '(starts_with(http.request.uri.path, "/cdn-app/")',
     'or (http.host eq "storage.stockthemes.ai" and (',
@@ -42,6 +43,7 @@ const COMBINED = {
     'or http.request.uri.path eq "/manifest.json"',
     'or http.request.uri.path eq "/home_feed.v0.json"',
     'or http.request.uri.path eq "/radar_news.v0.json"',
+    'or starts_with(http.request.uri.path, "/stockcontext/")',
     'or (starts_with(http.request.uri.path, "/themes/") and ends_with(http.request.uri.path, ".json"))',
     "))",
     ")",

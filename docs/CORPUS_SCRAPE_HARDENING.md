@@ -36,9 +36,11 @@ Many non-Enterprise zones allow only **1** rate-limit rule and period **10 secon
 | Field | Value |
 |-------|--------|
 | Name | `stockthemes corpus scrape guard` |
-| Covers | `/cdn-app/*`, storage harvest bundles + `themes/*.json` only (**not** apex HTML) |
+| Covers | `/cdn-app/*`, storage harvest bundles + `themes/*.json` + **`/stockcontext/*`** (**not** apex HTML) |
 | Then | Managed challenge when **> 120 requests / 10 seconds** per IP |
 | Mitigation | 10s |
+
+Stock Context HTML lives on `stockcontext.info` (separate CF zone). Browsers hydrate from baked `/chart-data`; CI sync uses R2. Rate-limiting public `/stockcontext/*` slows corpus harvest without breaking the site.
 
 **Do not** include apex `/themes/*` HTML — Next.js link prefetch + normal browsing 1015’d real users at 30/10s. Soft limit inside `functions/cdn-app/[[path]].js` remains belt-and-suspenders.
 
