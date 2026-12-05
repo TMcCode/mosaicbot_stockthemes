@@ -386,14 +386,20 @@ export function HomeTopMoversTicker({
   if (topItems.length === 0 && bottomItems.length === 0) return null;
 
   const showBoard = hasCloseBoard && boardExpanded && closeBoard;
-  const periodLabel = showBoard ? "1D close" : trendingColumnHeader(period);
+  const periodLabel = showBoard
+    ? period === "10D"
+      ? "10D"
+      : "1D close"
+    : trendingColumnHeader(period);
   /** Weekends use 10D — avoid “today” when markets are closed. Pure string from existing `period`. */
   const sectionTitle =
-    showBoard || period === "1D"
-      ? "Top movers today"
-      : "Biggest movers · last 10 trading days";
+    showBoard && period === "10D"
+      ? "Biggest movers · last 10 trading days"
+      : showBoard || period === "1D"
+        ? "Top movers today"
+        : "Biggest movers · last 10 trading days";
   const sectionAria =
-    period === "10D" && !showBoard
+    period === "10D"
       ? "Biggest movers over the last 10 trading days"
       : "Top movers today by 1 day percent change";
 

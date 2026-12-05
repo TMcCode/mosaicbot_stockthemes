@@ -11,6 +11,8 @@ export type HomeCloseMoverBlurbsV0 = {
   schema_version: 0;
   as_of: string;
   updated_at?: string;
+  /** 1D weekday close board; 10D weekend board. Omitted on older publishes → treat as 1D. */
+  horizon?: "1D" | "10D";
   source_tab?: string;
   items: HomeCloseMoverBlurbItemV0[];
 };

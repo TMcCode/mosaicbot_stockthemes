@@ -7,7 +7,10 @@ import {
   buildCloseMoversBoard,
   type CloseMoversBoardPayload,
 } from "@/lib/buildCloseMoversBoard";
-import { isCloseMoversBoardWindow } from "@/lib/closeMoversBoardWindow";
+import {
+  isCloseMoversBoardWindow,
+  isWeekendCloseMoversBoardWindow,
+} from "@/lib/closeMoversBoardWindow";
 import type { TopMoverTickerItem, TopMoverTickerPeriod } from "@/lib/buildTopMoversTicker";
 import type { ServerCompareSeed } from "@/hooks/useLiveCompareBundles";
 import { fetchHomeCloseMoverBlurbsBrowser } from "@/lib/fetchHomeCloseMoverBlurbsBrowser";
@@ -57,17 +60,22 @@ export function HomeTopMoversWithCloseBoard({
     return () => window.clearInterval(id);
   }, []);
 
+  // Weekday overnight board is 1D; weekend board (Sat 6a → Mon 4a) is 10D.
+  const boardPeriodOk = isWeekendCloseMoversBoardWindow()
+    ? period === "10D"
+    : period === "1D";
+
   // Paint chips immediately from movers; attach blurbs when the (session-cached) fetch returns.
   useEffect(() => {
-    if (!wantBoard || period === "10D") {
+    if (!wantBoard || !boardPeriodOk) {
       setBoard(null);
       return;
     }
     setBoard(buildCloseMoversBoard(items, blurbs, { n: 15 }));
-  }, [wantBoard, period, items, blurbs]);
+  }, [wantBoard, boardPeriodOk, items, blurbs]);
 
   useEffect(() => {
-    if (!wantBoard || period === "10D") return;
+    if (!wantBoard || !boardPeriodOk) return;
     let cancelled = false;
     void (async () => {
       const next = await fetchHomeCloseMoverBlurbsBrowser();
@@ -77,9 +85,9 @@ export function HomeTopMoversWithCloseBoard({
     return () => {
       cancelled = true;
     };
-  }, [wantBoard, period]);
+  }, [wantBoard, boardPeriodOk]);
 
-  const activeBoard = wantBoard && period !== "10D" ? board : null;
+  const activeBoard = wantBoard && boardPeriodOk ? board : null;
 
   return (
     <HomeTopMoversTickerLive
