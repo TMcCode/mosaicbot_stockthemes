@@ -31,12 +31,23 @@ import {
   type OverlayChartPeriod,
 } from "@/lib/chartPeriodControls";
 import { fetchSpyBenchmarkPerformance } from "@/lib/fetchSpyBenchmark";
+import {
+  etSessionIsoDay,
+  maybeExtendIndexedPerformanceFromLiveDayReturn,
+} from "@/lib/extendCompositionLiveTail";
 import { fetchStockAppBrowser } from "@/lib/mergeStockApp";
 import {
   OVERLAY_BENCHMARK_COLOR,
   OVERLAY_CHART_PALETTE,
 } from "@/lib/overlayChartPalette";
+import { dayReturnPctForTickerFromPriceReturnsSidecar } from "@/lib/overlayItemLiveTail";
+import { parseThemePriceReturnsSidecar } from "@/lib/liveThemeDetailStore";
 import { sliceAndRebaseIndexedPerformance } from "@/lib/sliceIndexedChart";
+import {
+  priceReturnsBrowserCacheBusterQuery,
+  stockthemesBrowserFetchCache,
+} from "@/lib/stockthemesCache";
+import { themeTierBBrowserPath } from "@/lib/themeTierB";
 import { chartViewHeight } from "@/lib/chartViewHeight";
 import type { ChartPerformanceV0 } from "@/types/chart.v0";
 import type { ManifestSelectedDateV0 } from "@/types/manifest.v0";
@@ -184,24 +195,56 @@ export function StockPerformanceChart({
 
   const [themeIndexPerf, setThemeIndexPerf] = useState<ChartPerformanceV0 | null>(null);
 
+  const primaryThemeSlug = themes[0]?.slug?.trim() || "";
+
   useEffect(() => {
     let stale = false;
     setLoadState("loading");
     setThemeIndexPerf(null);
+
+    const fetchTickerLive1d = async (): Promise<number | null> => {
+      if (!primaryThemeSlug) return null;
+      try {
+        const q = priceReturnsBrowserCacheBusterQuery();
+        const res = await fetch(
+          `${themeTierBBrowserPath(primaryThemeSlug, ".price_returns.v0.json")}?${q}`,
+          {
+            credentials: "omit",
+            cache: stockthemesBrowserFetchCache(),
+          },
+        );
+        if (!res.ok) return null;
+        const parsed = parseThemePriceReturnsSidecar(await res.json());
+        return dayReturnPctForTickerFromPriceReturnsSidecar(parsed, ticker);
+      } catch {
+        return null;
+      }
+    };
+
     Promise.all([
       fetchChartSidecar("ticker", ticker),
       fetchSpyBenchmarkPerformance(),
       fetchStockAppBrowser(ticker),
+      fetchTickerLive1d(),
     ])
-      .then(([tickerSidecar, spy, app]) => {
+      .then(([tickerSidecar, spy, app, liveTicker1d]) => {
         if (stale) return;
-        setTickerPerf(tickerSidecar?.performance ?? null);
+        const baseTickerPerf = tickerSidecar?.performance ?? null;
+        const resolvedTickerPerf =
+          baseTickerPerf && liveTicker1d != null
+            ? (maybeExtendIndexedPerformanceFromLiveDayReturn(
+                baseTickerPerf,
+                etSessionIsoDay(),
+                liveTicker1d,
+              ) ?? baseTickerPerf)
+            : baseTickerPerf;
+        setTickerPerf(resolvedTickerPerf);
         setSpyPerf(spy ?? initialBenchmark ?? null);
         const idxChart = app?.theme_index?.chart;
         setThemeIndexPerf(
           idxChart?.dates?.length && idxChart?.values?.length ? idxChart : null,
         );
-        setLoadState(tickerSidecar?.performance ? "ready" : "error");
+        setLoadState(resolvedTickerPerf ? "ready" : "error");
       })
       .catch(() => {
         if (stale) return;
@@ -210,7 +253,7 @@ export function StockPerformanceChart({
     return () => {
       stale = true;
     };
-  }, [ticker, initialBenchmark]);
+  }, [ticker, initialBenchmark, primaryThemeSlug]);
 
   const themeColors = useMemo(() => {
     const map = new Map<string, string>();
