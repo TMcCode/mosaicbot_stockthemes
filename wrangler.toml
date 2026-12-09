@@ -1,8 +1,20 @@
-# Cloudflare Pages + Functions (see functions/cdn-app).
-# Deploy: wrangler pages deploy out --project-name=stockthemes
-name = "stockthemes"
+# Cloudflare Workers Static Assets (migrated from Pages to lift 20k file cap → 100k).
+# Deploy: wrangler deploy
+name = "stockthemes-web"
+main = "worker/index.js"
 compatibility_date = "2025-03-01"
-pages_build_output_dir = "out"
+
+routes = [
+  { pattern = "stockthemes.ai", custom_domain = true },
+  { pattern = "www.stockthemes.ai", custom_domain = true },
+]
+
+[assets]
+directory = "out"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# Only invoke the Worker for dynamic routes; all other static HTML/JS/CSS bypasses the Worker.
+run_worker_first = ["/cdn-app/*", "/stocks/*"]
 
 # Private MosaicBot R2 bucket — Tier B JSON (app / notes / factors / …).
 [[r2_buckets]]

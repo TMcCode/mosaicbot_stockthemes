@@ -214,12 +214,13 @@ jobs:
     if: needs.check.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     steps:
-      # Functions + wrangler.toml must sit next to `out/` for `pages deploy`
-      # (Tier B /cdn-app proxy). Artifact is static HTML only.
-      - name: Checkout Functions + wrangler
+      # Worker + functions + wrangler.toml must sit next to `out/` for `wrangler deploy`
+      # (Tier B /cdn-app proxy + /stocks/* on-demand). Artifact is static HTML only.
+      - name: Checkout Worker + Functions + wrangler
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            worker
             functions
             wrangler.toml
           sparse-checkout-cone-mode: false
@@ -230,34 +231,14 @@ jobs:
           name: site-out
           path: out
 
-      - name: Ensure Cloudflare Pages project exists
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          resp=$(curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/stockthemes")
-          ok=$(echo "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("success"))')
-          if [ "$ok" = "True" ]; then
-            echo "Project stockthemes already exists"
-            exit 0
-          fi
-          echo "Creating Pages project stockthemes..."
-          curl -sS -X POST -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json" \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects" \
-            -d '{"name":"stockthemes","production_branch":"main"}' \
-            | python3 -c 'import json,sys; d=json.load(sys.stdin); print("success", d.get("success")); print("errors", d.get("errors")); raise SystemExit(0 if d.get("success") else 1)'
-
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Workers Static Assets
         id: deployment
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.14.1"
-          command: pages deploy out --project-name=stockthemes --commit-dirty=true
+          wranglerVersion: "4.172.1"
+          command: deploy
 
       # A browser can request a new /_next/static/* file during the deploy cutover, before Pages
       # serves it. Cloudflare then caches that 404 for a year (max-age=31536000) and every page
@@ -332,33 +313,6 @@ jobs:
         with:
           path: .cache/stockthemes-public/_pages_deploy_meta.json
           key: stockthemes-deploy-meta-${{ github.run_id }}
-
-      - name: Attach stockthemes.ai (if missing)
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          domains_json=$(curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/stockthemes/domains")
-          echo "$domains_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("api_ok", d.get("success"));
-          [print("domain", x.get("name"), x.get("status")) for x in (d.get("result") or [])]'
-          has_apex=$(echo "$domains_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(any(x.get("name")=="stockthemes.ai" for x in (d.get("result") or [])))')
-          has_www=$(echo "$domains_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(any(x.get("name")=="www.stockthemes.ai" for x in (d.get("result") or [])))')
-          if [ "$has_apex" != "True" ]; then
-            echo "Adding stockthemes.ai..."
-            curl -sS -X POST -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/stockthemes/domains" \
-              -d '{"name":"stockthemes.ai"}' | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("success"), d.get("errors"))'
-          fi
-          if [ "$has_www" != "True" ]; then
-            echo "Adding www.stockthemes.ai..."
-            curl -sS -X POST -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/stockthemes/domains" \
-              -d '{"name":"www.stockthemes.ai"}' | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("success"), d.get("errors"))'
-          fi
 
       # Custom-domain edge can cache 404s for `/_next/static/chunks/*` with max-age=1y
       # (tilde→underscore rename race). Purge when CLOUDFLARE_ZONE_ID is set.
