@@ -1,10 +1,9 @@
-/* Same pin as guest unlock — fills the gap under chips when signed in. */
+/* Sits directly below the theme chips on desktop and mobile. */
 .heroSlot {
   flex: 0 0 auto;
-  margin-top: auto;
+  margin-top: 12px;
   margin-bottom: 14px;
   width: 100%;
-  padding-top: 10px;
   max-width: 520px;
 }
 
