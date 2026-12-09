@@ -113,7 +113,9 @@ async function main() {
   const base = publicDataBaseFromManifest(MANIFEST_URL);
   const pub = await fetchPublishStatus(base);
   if (pub?.status === "running") {
-    if (forceBuild || manualRefresh) {
+    // Pushes must always rebuild (site deploy is the only way to ship code) — wait for the
+    // publish to finish instead of skipping, same as forced/manual runs.
+    if (forceBuild || manualRefresh || event === "push") {
       const gate = await waitForPublishIdle({ base, label: "ci-should-build" });
       if (gate === "timeout") {
         writeOutputs({
