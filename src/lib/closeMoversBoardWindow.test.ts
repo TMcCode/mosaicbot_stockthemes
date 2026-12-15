@@ -4,8 +4,10 @@ import test from "node:test";
 // @ts-expect-error Node's type-stripping test runner requires the source extension.
 import {
   isCloseMoversBoardWindow,
+  isSessionCloseMoversAsOfReady,
   isWeekdayCloseMoversBoardWindow,
   isWeekendCloseMoversBoardWindow,
+  weekdayCloseBoardSessionDay,
 } from "./closeMoversBoardWindow.ts";
 
 /** Construct a Date whose America/New_York wall time matches the args. */
@@ -22,6 +24,17 @@ function etDate(
   return new Date(
     `${year}-${pad(month)}-${pad(day)}T${pad(utcHour)}:${pad(minute)}:00.000Z`,
   );
+}
+
+/** ISO as_of for an ET wall clock (EDT = UTC-4). */
+function etAsOf(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute = 0,
+): string {
+  return etDate(year, month, day, hour, minute).toISOString();
 }
 
 test("hidden mid-session weekday", () => {
@@ -62,4 +75,24 @@ test("Fri close open; Sat before 4a weekday overnight; Sat gap then weekend", ()
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 31, 6)), true);
   assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 11, 1, 2)), true); // Sun
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 11, 1, 14)), true); // Sun afternoon
+});
+
+test("midday as_of does not unlock weekday close board after 4pm", () => {
+  const now = etDate(2026, 10, 28, 16, 5);
+  assert.equal(weekdayCloseBoardSessionDay(now), "2026-10-28");
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 28, 14, 24), now), false);
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 28, 16, 10), now), true);
+});
+
+test("date-only as_of cannot prove post-close", () => {
+  const now = etDate(2026, 10, 28, 16, 5);
+  assert.equal(isSessionCloseMoversAsOfReady("2026-10-28", now), false);
+});
+
+test("overnight board requires prior session post-close as_of", () => {
+  const now = etDate(2026, 10, 27, 2); // Tue early → Mon session
+  assert.equal(weekdayCloseBoardSessionDay(now), "2026-10-26");
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 26, 14, 24), now), false);
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 26, 16, 20), now), true);
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 27, 16, 20), now), false);
 });

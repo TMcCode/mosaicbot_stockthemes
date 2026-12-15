@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { HomeTopMoversTickerLive } from "@/components/HomeTopMoversTickerLive";
 import {
@@ -9,10 +9,15 @@ import {
 } from "@/lib/buildCloseMoversBoard";
 import {
   isCloseMoversBoardWindow,
+  isSessionCloseMoversAsOfReady,
   isWeekendCloseMoversBoardWindow,
+  isWeekdayCloseMoversBoardWindow,
 } from "@/lib/closeMoversBoardWindow";
 import type { TopMoverTickerItem, TopMoverTickerPeriod } from "@/lib/buildTopMoversTicker";
-import type { ServerCompareSeed } from "@/hooks/useLiveCompareBundles";
+import {
+  useLiveCompareBundles,
+  type ServerCompareSeed,
+} from "@/hooks/useLiveCompareBundles";
 import { fetchHomeCloseMoverBlurbsBrowser } from "@/lib/fetchHomeCloseMoverBlurbsBrowser";
 import type { HomeCloseMoverBlurbsV0 } from "@/types/home_close_mover_blurbs.v0";
 import type { HomeTopMoversV0 } from "@/types/home_top_movers.v0";
@@ -37,7 +42,8 @@ function wantsCloseLeadersPreview(): boolean {
 
 /**
  * Top movers + optional post-close board. Board data/JS load only when the
- * close→4a window is open (or ``/?close_leaders=1``) — nothing in SSR HTML.
+ * close→4a window is open **and** movers ``as_of`` is post-close (or
+ * ``/?close_leaders=1``) — nothing in SSR HTML.
  */
 export function HomeTopMoversWithCloseBoard({
   items,
@@ -49,16 +55,42 @@ export function HomeTopMoversWithCloseBoard({
 }: Props) {
   const [board, setBoard] = useState<CloseMoversBoardPayload | null>(null);
   const [blurbs, setBlurbs] = useState<HomeCloseMoverBlurbsV0 | null>(null);
-  const [wantBoard, setWantBoard] = useState(false);
+  const [clockOk, setClockOk] = useState(false);
+
+  const { topMoversBundle, liveTickerPerformanceAsOf } = useLiveCompareBundles(
+    serverCompare,
+    serverTopMovers,
+  );
+
+  const moversAsOf = useMemo(() => {
+    return (
+      topMoversBundle?.as_of ||
+      liveTickerPerformanceAsOf ||
+      tickerPerformanceAsOf ||
+      ""
+    ).trim();
+  }, [liveTickerPerformanceAsOf, tickerPerformanceAsOf, topMoversBundle?.as_of]);
 
   useEffect(() => {
     const sync = () => {
-      setWantBoard(isCloseMoversBoardWindow() || wantsCloseLeadersPreview());
+      setClockOk(isCloseMoversBoardWindow() || wantsCloseLeadersPreview());
     };
     sync();
     const id = window.setInterval(sync, 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  // Weekday 1D board needs real closing prints — wall-clock after 4pm alone is
+  // not enough (midday home_top_movers / compare as_of must not show as "1D close").
+  // Weekend 10D board stays clock-window only. Preview query bypasses the as_of gate.
+  const wantBoard = useMemo(() => {
+    if (wantsCloseLeadersPreview()) return true;
+    if (!clockOk) return false;
+    if (isWeekendCloseMoversBoardWindow() && !isWeekdayCloseMoversBoardWindow()) {
+      return true;
+    }
+    return isSessionCloseMoversAsOfReady(moversAsOf);
+  }, [clockOk, moversAsOf]);
 
   // Weekday overnight board is 1D; weekend board (Sat 6a → Mon 4a) is 10D.
   const boardPeriodOk = isWeekendCloseMoversBoardWindow()
