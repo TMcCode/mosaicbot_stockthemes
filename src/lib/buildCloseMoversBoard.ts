@@ -19,53 +19,70 @@ export type CloseMoversBoardPayload = {
 /** Match sheet / home_top_movers: top + bottom 15. */
 const DEFAULT_N = 15;
 
-function blurbMaps(blurbs: HomeCloseMoverBlurbsV0 | null | undefined): {
-  bySlug: Map<string, string>;
-  byNameTier: Map<string, string>;
-} {
-  const bySlug = new Map<string, string>();
-  const byNameTier = new Map<string, string>();
-  for (const item of blurbs?.items || []) {
-    const text = String(item.blurb || "").trim();
-    if (!text) continue;
-    const slug = String(item.slug || "").trim();
-    if (slug) bySlug.set(slug, text);
-    const name = String(item.theme || "").trim().toLowerCase();
-    const tier = item.tier === "bottom" ? "bottom" : "top";
-    if (name) byNameTier.set(`${tier}:${name}`, text);
+function liveReturnBySlug(items: TopMoverTickerItem[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const i of items) {
+    const slug = String(i.slug || "").trim();
+    if (!slug || !Number.isFinite(i.returnPct)) continue;
+    map.set(slug, i.returnPct);
   }
-  return { bySlug, byNameTier };
+  return map;
 }
 
-function toRows(
+function rowsFromBlurbs(
+  blurbs: HomeCloseMoverBlurbsV0,
+  tier: "top" | "bottom",
+  n: number,
+  liveReturns: Map<string, number>,
+): CloseMoversBoardRow[] {
+  return blurbs.items
+    .filter((item) => (item.tier === "bottom" ? "bottom" : "top") === tier)
+    .slice()
+    .sort((a, b) => (a.rank || 0) - (b.rank || 0))
+    .slice(0, n)
+    .map((item) => {
+      const slug = String(item.slug || "").trim();
+      const name = String(item.theme || "").trim() || slug;
+      const fromLive = slug ? liveReturns.get(slug) : undefined;
+      const fromPack =
+        typeof item.return_pct === "number" && Number.isFinite(item.return_pct)
+          ? item.return_pct
+          : null;
+      return {
+        slug: slug || name,
+        name,
+        returnPct: fromLive ?? fromPack ?? 0,
+        rank: item.rank,
+        tier,
+        blurb: String(item.blurb || "").trim() || null,
+      };
+    })
+    .filter((r) => r.slug);
+}
+
+function toRowsFromLive(
   items: TopMoverTickerItem[],
   tier: "top" | "bottom",
   n: number,
-  bySlug: Map<string, string>,
-  byNameTier: Map<string, string>,
 ): CloseMoversBoardRow[] {
   return items
     .filter((i) => i.tier === tier)
     .slice(0, n)
-    .map((i) => {
-      const blurb =
-        bySlug.get(i.slug) ||
-        byNameTier.get(`${tier}:${i.name.trim().toLowerCase()}`) ||
-        null;
-      return {
-        slug: i.slug,
-        name: i.name,
-        returnPct: i.returnPct,
-        rank: i.rank,
-        tier,
-        blurb,
-      };
-    });
+    .map((i) => ({
+      slug: i.slug,
+      name: i.name,
+      returnPct: i.returnPct,
+      rank: i.rank,
+      tier,
+      blurb: null,
+    }));
 }
 
 /**
- * Top/bottom N from the home movers list, with ThemeNewsMovers blurbs when published.
- * Empty blurb is fine until column D is filled and the 17:30 publish runs.
+ * Post-close board: when ThemeNewsMovers blurbs are published, freeze the board to
+ * that pack (every row has a blurb). Live movers keep reshuffling after the drop;
+ * overlay live return % by slug when available. Until blurbs land, fall back to the
+ * live top/bottom list with empty blurbs.
  */
 export function buildCloseMoversBoard(
   items: TopMoverTickerItem[],
@@ -74,9 +91,16 @@ export function buildCloseMoversBoard(
 ): CloseMoversBoardPayload | null {
   const n = options?.n ?? DEFAULT_N;
   const safe = Array.isArray(items) ? items : [];
-  const { bySlug, byNameTier } = blurbMaps(blurbs);
-  const top = toRows(safe, "top", n, bySlug, byNameTier);
-  const bottom = toRows(safe, "bottom", n, bySlug, byNameTier);
+  const packItems = blurbs?.items;
+  if (Array.isArray(packItems) && packItems.length > 0) {
+    const liveReturns = liveReturnBySlug(safe);
+    const top = rowsFromBlurbs(blurbs!, "top", n, liveReturns);
+    const bottom = rowsFromBlurbs(blurbs!, "bottom", n, liveReturns);
+    if (!top.length && !bottom.length) return null;
+    return { top, bottom };
+  }
+  const top = toRowsFromLive(safe, "top", n);
+  const bottom = toRowsFromLive(safe, "bottom", n);
   if (!top.length && !bottom.length) return null;
   return { top, bottom };
 }
