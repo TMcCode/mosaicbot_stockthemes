@@ -9,7 +9,7 @@ import { trendingReturnHeatStyle } from "@/lib/trendingPerfHeat";
 
 import styles from "./HomeCloseMoversBoard.module.css";
 
-function fmtPct(v: number | undefined): string {
+function fmtPct(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v)) return "—";
   const sign = v > 0 ? "+" : "";
   return `${sign}${v.toFixed(2)}%`;
