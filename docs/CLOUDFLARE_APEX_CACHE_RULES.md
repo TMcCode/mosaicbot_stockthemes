@@ -22,11 +22,10 @@ Do not broaden this rule to HTML, icons, or apex JSON paths.
 
 ## 2) R2 public JSON (`storage.stockthemes.ai`) — required
 
-> **Health check (2026-12-15):** public JSON was returning `cf-cache-status: DYNAMIC`
-> (rule missing or token lacked Cache Rules Edit). Run `npm run verify:cdn` — it **fails**
-> on `DYNAMIC`. Fix with the dashboard steps below or
-> `npm run ensure:storage-cache-rule` (needs Zone → Cache Rules → Edit on the API token;
-> purge-only tokens get auth error 10000).
+> **Health check (2026-12-15):** Cache Rule **storage.stockthemes.ai JSON** is live
+> (Eligible for cache). Verify with **GET**, not `curl -I` / HEAD — HEAD often shows
+> `DYNAMIC` even when GET is `HIT`. `npm run verify:cdn` uses GET and fails only if
+> GET stays `DYNAMIC`.
 
 Cloudflare does **not** cache `.json` by default on custom domains. Object `Cache-Control`
 alone is not enough: without this rule, responses show `cf-cache-status: DYNAMIC` and every
@@ -78,22 +77,28 @@ explicitly told operators not to add a storage rule — that was wrong for Class
 ## Verification
 
 ```bash
-# Apex hashed assets
+# Apex hashed assets (HEAD is fine for hashed static)
 curl -sI "https://stockthemes.ai/_next/static/chunks/<content-hash>.js" \
   | egrep -i 'cache-control|cf-cache-status'
 
-# R2 JSON — first may be MISS, second must be HIT (not DYNAMIC)
-curl -sI "https://storage.stockthemes.ai/manifest.json" | egrep -i 'cache-control|cf-cache-status'
-curl -sI "https://storage.stockthemes.ai/manifest.json" | egrep -i 'cf-cache-status'
-curl -sI "https://storage.stockthemes.ai/compare_themes.v0.json" | egrep -i 'cache-control|cf-cache-status'
+# R2 JSON — use GET (not -I). First may be MISS/REVALIDATED; second should be HIT.
+curl -sL -o /dev/null -D - "https://storage.stockthemes.ai/manifest.json" \
+  | egrep -i 'cache-control|cf-cache-status|age'
+curl -sL -o /dev/null -D - "https://storage.stockthemes.ai/manifest.json" \
+  | egrep -i 'cf-cache-status|age'
+curl -sL -o /dev/null -D - "https://storage.stockthemes.ai/compare_themes.v0.json" \
+  | egrep -i 'cache-control|cf-cache-status|age'
+
+# Or: npm run verify:cdn
 ```
 
-Expected for storage JSON after the rule:
+Expected for storage JSON after the rule (GET):
 
 ```text
-cf-cache-status: MISS   # or EXPIRED
+cf-cache-status: MISS   # or EXPIRED / REVALIDATED
 # then
 cf-cache-status: HIT
 ```
 
-`DYNAMIC` means the rule is missing or not matching.
+`DYNAMIC` on **GET** means the rule is missing, Bypass, or not matching. `DYNAMIC` on
+**HEAD** alone is a false alarm — recheck with GET.
