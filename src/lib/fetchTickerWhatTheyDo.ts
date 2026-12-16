@@ -21,7 +21,8 @@ function extractWhatTheyDo(payload: unknown): string | null {
   if (!row || typeof row !== "object") return null;
   const raw = (row as Record<string, unknown>)[WHAT_THEY_DO_KEY];
   if (typeof raw !== "string") return null;
-  const clipped = clipPlainBlurb(raw, 180);
+  // Hero slot: ~2–3 sentences of the analogy, not the full overview essay.
+  const clipped = clipPlainBlurb(raw, 520);
   return clipped || null;
 }
 

@@ -1,8 +1,7 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { describe, expect, it } from "vitest";
 
 import type { TopMoverTickerItem } from "@/lib/buildTopMoversTicker";
-import { buildCloseMoversBoard } from "./buildCloseMoversBoard.ts";
+import { buildCloseMoversBoard } from "./buildCloseMoversBoard";
 import type { HomeCloseMoverBlurbsV0 } from "@/types/home_close_mover_blurbs.v0";
 
 const items: TopMoverTickerItem[] = [
@@ -13,51 +12,84 @@ const items: TopMoverTickerItem[] = [
   { slug: "omega", name: "Omega", returnPct: -5, tier: "bottom", rank: 2 },
 ];
 
-test("when blurbs are published, board freezes to the blurb pack (all rows have blurbs)", () => {
-  const blurbs: HomeCloseMoverBlurbsV0 = {
-    schema_version: 0,
-    as_of: "2026-03-02T21:30:00Z",
-    items: [
-      {
-        rank: 1,
-        tier: "top",
-        theme: "Alpha",
-        slug: "alpha",
-        return_pct: 5.2,
-        blurb: "Chip names bid on export rumor.",
-      },
-      {
-        rank: 2,
-        tier: "top",
-        theme: "Beta",
-        slug: "beta",
-        return_pct: 4.1,
-        blurb: "Peers followed the leader.",
-      },
-      {
-        rank: 1,
-        tier: "bottom",
-        theme: "Zeta",
-        slug: "zeta",
-        return_pct: -4.2,
-        blurb: "Basket soft on funding scare.",
-      },
-    ],
-  };
-  const board = buildCloseMoversBoard(items, blurbs, { n: 15 });
-  assert.ok(board);
-  // Pack wins over live reshuffle (live also has gamma — not on sheet).
-  assert.equal(board!.top.length, 2);
-  assert.equal(board!.bottom.length, 1);
-  assert.equal(board!.top.every((r) => Boolean(r.blurb?.trim())), true);
-  assert.equal(board!.bottom[0].blurb, "Basket soft on funding scare.");
-  // Live return overlay when slug still on the tape.
-  assert.equal(board!.top[0].returnPct, 5);
-});
+describe("buildCloseMoversBoard", () => {
+  it("when blurbs are published, freezes to the blurb pack", () => {
+    const blurbs: HomeCloseMoverBlurbsV0 = {
+      schema_version: 0,
+      as_of: "2026-03-02T21:30:00Z",
+      items: [
+        {
+          rank: 1,
+          tier: "top",
+          theme: "Alpha",
+          slug: "alpha",
+          return_pct: 5.2,
+          blurb: "Chip names bid on export rumor.",
+        },
+        {
+          rank: 2,
+          tier: "top",
+          theme: "Beta",
+          slug: "beta",
+          return_pct: 4.1,
+          blurb: "Peers followed the leader.",
+        },
+        {
+          rank: 1,
+          tier: "bottom",
+          theme: "Zeta",
+          slug: "zeta",
+          return_pct: -4.2,
+          blurb: "Basket soft on funding scare.",
+        },
+      ],
+    };
+    const board = buildCloseMoversBoard(items, blurbs, { n: 15 });
+    expect(board).not.toBeNull();
+    expect(board!.top).toHaveLength(2);
+    expect(board!.bottom).toHaveLength(1);
+    expect(board!.top.every((r) => Boolean(r.blurb?.trim()))).toBe(true);
+    expect(board!.bottom[0]!.blurb).toBe("Basket soft on funding scare.");
+    expect(board!.top[0]!.returnPct).toBe(5);
+  });
 
-test("empty blurbs still build the board from live movers", () => {
-  const board = buildCloseMoversBoard(items, null, { n: 2 });
-  assert.ok(board);
-  assert.equal(board!.top.length, 2);
-  assert.equal(board!.top.every((r) => r.blurb === null), true);
+  it("builds from live movers when blurbs are empty", () => {
+    const board = buildCloseMoversBoard(items, null, { n: 2 });
+    expect(board).not.toBeNull();
+    expect(board!.top).toHaveLength(2);
+    expect(board!.top.every((r) => r.blurb === null)).toBe(true);
+  });
+
+  it("resolves missing pack slug from live name or heuristic; no fake 0%", () => {
+    const blurbs: HomeCloseMoverBlurbsV0 = {
+      schema_version: 0,
+      as_of: "2026-03-02T21:30:00Z",
+      items: [
+        {
+          rank: 1,
+          tier: "bottom",
+          theme: "Zeta",
+          slug: null,
+          return_pct: null,
+          blurb: "Soft on funding scare.",
+        },
+        {
+          rank: 2,
+          tier: "bottom",
+          theme: "Cannabis '24: Cannabinoid Pharmaceuticals & Therapeutics",
+          slug: null,
+          return_pct: null,
+          blurb: "Thinly traded names sold off.",
+        },
+      ],
+    };
+    const board = buildCloseMoversBoard(items, blurbs, { n: 15 });
+    expect(board).not.toBeNull();
+    expect(board!.bottom[0]!.slug).toBe("zeta");
+    expect(board!.bottom[0]!.returnPct).toBe(-4);
+    expect(board!.bottom[1]!.slug).toBe(
+      "cannabis-24-cannabinoid-pharmaceuticals-therapeutics",
+    );
+    expect(board!.bottom[1]!.returnPct).toBeNull();
+  });
 });
