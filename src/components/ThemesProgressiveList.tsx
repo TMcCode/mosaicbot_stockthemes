@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AdPlacement } from "@/components/AdPlacement";
+import { ProgressiveListSkeleton } from "@/components/ProgressiveListSkeleton";
 import { WatchlistStar } from "@/components/WatchlistStar";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
 
@@ -144,6 +145,11 @@ export function ThemesProgressiveList({
       })}
       {visibleBlocks < totalBlocks ? (
         <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />
+      ) : null}
+      {visibleBlocks < totalBlocks ? (
+        <div aria-busy="true" aria-label="Loading more themes">
+          <ProgressiveListSkeleton variant="themes" rows={Math.min(8, blockSize)} />
+        </div>
       ) : null}
       {visibleBlocks < totalBlocks && needsManualLoadMore ? (
         <button

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AdPlacement } from "@/components/AdPlacement";
+import { ProgressiveListSkeleton } from "@/components/ProgressiveListSkeleton";
 
 type GroupRow = {
   slug: string;
@@ -131,6 +132,11 @@ export function GroupsProgressiveSections({
       ))}
       {visibleCount < sectors.length ? (
         <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />
+      ) : null}
+      {visibleCount < sectors.length ? (
+        <div aria-busy="true" aria-label="Loading more groups">
+          <ProgressiveListSkeleton variant="groups" cards={6} />
+        </div>
       ) : null}
       {visibleCount < sectors.length && needsManualLoadMore ? (
         <button

@@ -13,10 +13,11 @@ Goal: keep initial load fast, keep chart interactions smooth, and keep business 
 
 ## Current State Snapshot
 
-- Chart code is already lazy-loaded in a separate client chunk.
-- Home/group/theme pages now reuse SPY snapshot work server-side (memoized outside dev).
-- Benchmark line render is guarded to avoid sparse/misleading overlays.
-- Theme detail page still computes some derived values from constituents at render time.
+- Chart code is already lazy-loaded in a separate client chunk; theme pages use slim `.chart.v0.json` sidecars via `fetchChartSidecar` (not full detail JSON for period expand).
+- `home_trending.v0.json` is already a slim metrics pack (~10KB, no embedded `chart_1y`); home resolves rows without per-theme detail fetches.
+- Theme detail skips the ~1MB `compare_themes` SSR parse when `rank_10d` is on the manifest.
+- Home/group/theme pages reuse SPY snapshot work server-side (memoized outside dev).
+- **Ops alert:** `storage.stockthemes.ai` JSON must not be `cf-cache-status: DYNAMIC` — see `docs/CLOUDFLARE_APEX_CACHE_RULES.md` + `npm run verify:cdn`.
 
 ## GCS egress (implemented / ops)
 
@@ -60,10 +61,8 @@ See **`docs/GCS_EGRESS_REDUCTION.md`** and MosaicBot **`docs/stockthemes/CLOUDFL
    - Align `revalidate` intervals by artifact type (manifest vs trending vs spy snapshot).
    - Define stale tolerance for each page class (home, list pages, detail pages).
 
-4. Perceived-speed polish for progressive list pages
-   - Add lightweight skeleton placeholders while `/themes` and `/groups` progressively reveal blocks.
-   - Goal: reduce visual "pop-in" and improve perceived responsiveness during scroll-based loading.
-   - Priority: Medium (good UX win, low implementation risk, modest real latency impact).
+4. Perceived-speed polish for progressive list pages — **done (2026-12-15)**
+   - `/themes` and `/groups` show lightweight skeleton placeholders for the next progressive block.
 
 5. Smarter prefetch heuristics for likely-next navigation
    - Prefetch only high-likelihood routes (for example, cards/rows near viewport or on hover intent), instead of broad eager prefetching.

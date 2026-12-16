@@ -22,6 +22,12 @@ Do not broaden this rule to HTML, icons, or apex JSON paths.
 
 ## 2) R2 public JSON (`storage.stockthemes.ai`) — required
 
+> **Health check (2026-12-15):** public JSON was returning `cf-cache-status: DYNAMIC`
+> (rule missing or token lacked Cache Rules Edit). Run `npm run verify:cdn` — it **fails**
+> on `DYNAMIC`. Fix with the dashboard steps below or
+> `npm run ensure:storage-cache-rule` (needs Zone → Cache Rules → Edit on the API token;
+> purge-only tokens get auth error 10000).
+
 Cloudflare does **not** cache `.json` by default on custom domains. Object `Cache-Control`
 alone is not enough: without this rule, responses show `cf-cache-status: DYNAMIC` and every
 browser/bot hit is an R2 **Class B** `GetObject` (this is what drove most of the Nov 2026
