@@ -375,20 +375,40 @@ export function StockQualityRiskPanel({ ticker, membershipThemes, sidecarState }
                         </td>
                         {hasWeight ? <td className={tableStyles.metaCol}>—</td> : null}
                         {columns.map((col) => {
+                          const value = colValue(row.metrics, col);
                           const kind = col.getKind?.(row.metrics);
                           const periodEnd = col.getPeriod?.(row.metrics);
+                          const quarters = col.getQuarters?.(row.metrics);
+                          const suffix =
+                            value != null
+                              ? kind === "estimate"
+                                ? " E"
+                                : kind === "ytd"
+                                  ? " YTD"
+                                  : ""
+                              : "";
+                          const title =
+                            kind === "ytd"
+                              ? [
+                                  quarters != null ? `${quarters}Q YTD` : "YTD",
+                                  periodEnd ? `through ${periodEnd}` : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ") || undefined
+                              : [
+                                  periodEnd ? `Period end ${periodEnd}` : "",
+                                  kind === "estimate" ? "Estimate" : kind === "actual" ? "Actual" : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ") || undefined;
                           return (
                             <td
                               key={col.id}
                               className={metricCellClass(col.id)}
-                              title={
-                                [periodEnd ? `Period end ${periodEnd}` : "", kind === "estimate" ? "Estimate" : ""]
-                                  .filter(Boolean)
-                                  .join(" · ") || undefined
-                              }
+                              title={title}
                             >
-                              {formatQualityRiskValue(colValue(row.metrics, col), col.format)}
-                              {kind === "estimate" ? " E" : ""}
+                              {formatQualityRiskValue(value, col.format)}
+                              {suffix}
                             </td>
                           );
                         })}
@@ -409,20 +429,40 @@ export function StockQualityRiskPanel({ ticker, membershipThemes, sidecarState }
                         </td>
                       ) : null}
                       {columns.map((col) => {
+                        const value = colValue(t.metrics, col);
                         const kind = col.getKind?.(t.metrics);
                         const periodEnd = col.getPeriod?.(t.metrics);
+                        const quarters = col.getQuarters?.(t.metrics);
+                        const suffix =
+                          value != null
+                            ? kind === "estimate"
+                              ? " E"
+                              : kind === "ytd"
+                                ? " YTD"
+                                : ""
+                            : "";
+                        const title =
+                          kind === "ytd"
+                            ? [
+                                quarters != null ? `${quarters}Q YTD` : "YTD",
+                                periodEnd ? `through ${periodEnd}` : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ") || undefined
+                            : [
+                                periodEnd ? `Period end ${periodEnd}` : "",
+                                kind === "estimate" ? "Estimate" : kind === "actual" ? "Actual" : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ") || undefined;
                         return (
                           <td
                             key={col.id}
                             className={metricCellClass(col.id)}
-                            title={
-                              [periodEnd ? `Period end ${periodEnd}` : "", kind === "estimate" ? "Estimate" : ""]
-                                .filter(Boolean)
-                                .join(" · ") || undefined
-                            }
+                            title={title}
                           >
-                            {formatQualityRiskValue(colValue(t.metrics, col), col.format)}
-                            {kind === "estimate" ? " E" : ""}
+                            {formatQualityRiskValue(value, col.format)}
+                            {suffix}
                           </td>
                         );
                       })}
@@ -448,7 +488,7 @@ export function StockQualityRiskPanel({ ticker, membershipThemes, sidecarState }
             {mode === "quarterly"
               ? " Quarters/TTM: reported only."
               : mode === "fiscal_ebitda"
-                ? " GM: reported; E = EBITDA est."
+                ? " GM: reported (YTD = fiscal YTD); E = EBITDA est."
                 : null}
           </p>
           <ConstituentsTableSortHint showScrollHint />

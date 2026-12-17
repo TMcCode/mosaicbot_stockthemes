@@ -297,21 +297,40 @@ export default function ThemeConstituentsQualityRiskPanel({
                     </td>
                     {hasWeight ? <td>{row.weight != null ? formatWeight(row.weight) : "—"}</td> : null}
                     {columns.map((column) => {
+                      const value = column.getValue(row.metrics);
                       const kind = column.getKind?.(row.metrics);
                       const periodEnd = column.getPeriod?.(row.metrics);
+                      const quarters = column.getQuarters?.(row.metrics);
+                      const suffix =
+                        value != null && Number.isFinite(value)
+                          ? kind === "estimate"
+                            ? " E"
+                            : kind === "ytd"
+                              ? " YTD"
+                              : ""
+                          : "";
+                      const title =
+                        kind === "ytd"
+                          ? [
+                              quarters != null ? `${quarters}Q YTD` : "YTD",
+                              periodEnd ? `through ${periodEnd}` : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || undefined
+                          : [
+                              periodEnd ? `Period end ${periodEnd}` : "",
+                              kind === "estimate" ? "Estimate" : kind === "actual" ? "Actual" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || undefined;
                       return (
                         <td
                           key={column.id}
                           className={metricCellClass(column.id)}
-                          title={[
-                            periodEnd ? `Period end ${periodEnd}` : "",
-                            kind === "estimate" ? "Estimate" : kind === "actual" ? "Actual" : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || undefined}
+                          title={title}
                         >
-                          {formatQualityRiskValue(column.getValue(row.metrics), column.format)}
-                          {kind === "estimate" ? " E" : ""}
+                          {formatQualityRiskValue(value, column.format)}
+                          {suffix}
                         </td>
                       );
                     })}
@@ -324,14 +343,26 @@ export default function ThemeConstituentsQualityRiskPanel({
                     </strong>
                   </td>
                   {hasWeight ? <td>—</td> : null}
-                  {columns.map((column) => (
-                    <td key={column.id} className={metricCellClass(column.id)}>
-                      <strong>
-                        {formatQualityRiskValue(column.getValue(summary), column.format)}
-                        {column.getKind?.(summary) === "estimate" ? " E" : ""}
-                      </strong>
-                    </td>
-                  ))}
+                  {columns.map((column) => {
+                    const value = column.getValue(summary);
+                    const kind = column.getKind?.(summary);
+                    const suffix =
+                      value != null && Number.isFinite(value)
+                        ? kind === "estimate"
+                          ? " E"
+                          : kind === "ytd"
+                            ? " YTD"
+                            : ""
+                        : "";
+                    return (
+                      <td key={column.id} className={metricCellClass(column.id)}>
+                        <strong>
+                          {formatQualityRiskValue(value, column.format)}
+                          {suffix}
+                        </strong>
+                      </td>
+                    );
+                  })}
                 </tr>
                 {STAT_ROWS.map((rowKey) => (
                   <tr key={rowKey}>
@@ -363,7 +394,7 @@ export default function ThemeConstituentsQualityRiskPanel({
             {mode === "quarterly"
               ? " Quarters/TTM: reported only."
               : mode === "fiscal_ebitda"
-                ? " GM: reported; E = EBITDA est."
+                ? " GM: reported (YTD = fiscal YTD); E = EBITDA est."
                 : null}
           </p>
           <ConstituentsTableSortHint />

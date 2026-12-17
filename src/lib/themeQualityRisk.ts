@@ -2,7 +2,6 @@ import { themeTierBUrl } from "@/lib/themeTierB";
 import type {
   ThemeQualityRiskColumnLabelsV0,
   ThemeQualityRiskConstituentV0,
-  ThemeQualityRiskFiscalEbitdaPeriodV0,
   ThemeQualityRiskFiscalEbitdaV0,
   ThemeQualityRiskFiscalSlotV0,
   ThemeQualityRiskMetricsV0,
@@ -30,7 +29,8 @@ export type QualityRiskColumnDef = {
   getPeriod?: (metrics: ThemeQualityRiskMetricsV0 | undefined) => string | null | undefined;
   getKind?: (
     metrics: ThemeQualityRiskMetricsV0 | undefined,
-  ) => ThemeQualityRiskFiscalEbitdaPeriodV0["kind"];
+  ) => "actual" | "estimate" | "ytd" | null | undefined;
+  getQuarters?: (metrics: ThemeQualityRiskMetricsV0 | undefined) => number | null | undefined;
 };
 
 export const QUALITY_RISK_STAT_ROW_LABELS: Record<QualityRiskStatRowKey, string> = {
@@ -211,6 +211,15 @@ function normalizeFiscal(root: Record<string, unknown>): ThemeQualityRiskFiscalE
         firstValue(source, [`${slot}_gross_pct`]) ??
         firstValue(root, [`${slot}_gross_pct`]),
     );
+    const rawGrossKind = text(firstValue(item, ["gross_kind"]));
+    const grossKind =
+      rawGrossKind?.toLowerCase() === "ytd"
+        ? "ytd"
+        : rawGrossKind?.toLowerCase() === "actual"
+          ? "actual"
+          : undefined;
+    const grossQuarters = finiteNumber(firstValue(item, ["gross_quarters"]));
+    const grossPeriodEnd = text(firstValue(item, ["gross_period_end"]));
     const rawKind =
       text(firstValue(item, ["kind", "type", "status"])) ??
       text(firstValue(source, [`${slot}_kind`]));
@@ -234,6 +243,9 @@ function normalizeFiscal(root: Record<string, unknown>): ThemeQualityRiskFiscalE
         pct: ebitdaPct,
         ebitda_pct: ebitdaPct,
         gross_pct: grossPct,
+        gross_kind: grossKind,
+        gross_quarters: grossQuarters,
+        gross_period_end: grossPeriodEnd,
         kind,
         period_end: periodEnd,
       };
@@ -389,12 +401,18 @@ export function qualityRiskColumns(
       ...FISCAL_SLOTS.map((slot) => ({
         id: `${slot}_gross_pct`,
         label: `${columnLabels?.fiscal_ebitda?.[slot] ?? slot.toUpperCase()}\nGross`,
-        tooltip: `${columnLabels?.fiscal_ebitda?.[slot] ?? slot.toUpperCase()} reported fiscal gross margin. Hover includes the fiscal period end.`,
+        tooltip: `${columnLabels?.fiscal_ebitda?.[slot] ?? slot.toUpperCase()} reported fiscal gross margin; YTD denotes fiscal year-to-date from reported quarters. Hover includes the period end.`,
         format: "pct" as const,
         getValue: (metrics: ThemeQualityRiskMetricsV0 | undefined) =>
           metrics?.fiscal_ebitda?.[slot]?.gross_pct,
         getPeriod: (metrics: ThemeQualityRiskMetricsV0 | undefined) =>
+          metrics?.fiscal_ebitda?.[slot]?.gross_period_end ??
           metrics?.fiscal_ebitda?.[slot]?.period_end,
+        getKind: (metrics: ThemeQualityRiskMetricsV0 | undefined) =>
+          metrics?.fiscal_ebitda?.[slot]?.gross_kind ??
+          (metrics?.fiscal_ebitda?.[slot]?.kind === "actual" ? "actual" : undefined),
+        getQuarters: (metrics: ThemeQualityRiskMetricsV0 | undefined) =>
+          metrics?.fiscal_ebitda?.[slot]?.gross_quarters,
       })),
       ...FISCAL_SLOTS.map((slot) => ({
         id: `${slot}_ebitda_pct`,

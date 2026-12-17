@@ -35,6 +35,9 @@ export type ThemeQualityRiskFiscalEbitdaPeriodV0 = {
   /** Backward-compatible alias for EBITDA margin. */
   pct?: number | null;
   gross_pct?: number | null;
+  gross_kind?: "actual" | "ytd" | null;
+  gross_quarters?: number | null;
+  gross_period_end?: string | null;
   ebitda_pct?: number | null;
   kind?: "actual" | "estimate" | null;
   period_end?: string | null;

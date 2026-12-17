@@ -128,6 +128,58 @@ test("orders earnings quality, balance sheet, and dilution risk metrics", () => 
   );
 });
 
+test("parses CY YTD gross margin metadata and exposes getters on fiscal columns", () => {
+  const parsed = parseThemeQualityRisk(
+    JSON.stringify({
+      schema_version: 0,
+      slug: "cable",
+      column_labels: { fiscal_ebitda: { cy: "FY26" } },
+      summary: {
+        fiscal_ebitda: {
+          cy: {
+            ebitda_pct: 28.8,
+            kind: "estimate",
+            period_end: "2026-12-31",
+            gross_pct: 45.8,
+            gross_kind: "ytd",
+            gross_quarters: 2,
+            gross_period_end: "2026-06-30",
+          },
+        },
+      },
+      constituents: [
+        {
+          ticker: "CHTR",
+          fiscal_ebitda: {
+            cy: {
+              ebitda_pct: 28.8,
+              kind: "estimate",
+              period_end: "2026-12-31",
+              gross_pct: 45.8,
+              gross_kind: "ytd",
+              gross_quarters: 2,
+              gross_period_end: "2026-06-30",
+            },
+          },
+        },
+      ],
+    }),
+  );
+
+  const cols = qualityRiskColumns("fiscal_ebitda", parsed.column_labels);
+  const cyGross = cols.find((c) => c.id === "cy_gross_pct");
+  const cyEbitda = cols.find((c) => c.id === "cy_ebitda_pct");
+  assert.ok(cyGross && cyEbitda);
+  const m = parsed.constituents[0];
+  assert.equal(cyGross.getValue(m), 45.8);
+  assert.equal(cyGross.getKind?.(m), "ytd");
+  assert.equal(cyGross.getQuarters?.(m), 2);
+  assert.equal(cyGross.getPeriod?.(m), "2026-06-30");
+  assert.equal(cyEbitda.getValue(m), 28.8);
+  assert.equal(cyEbitda.getKind?.(m), "estimate");
+  assert.equal(cyEbitda.getPeriod?.(m), "2026-12-31");
+});
+
 test("rejects incompatible payloads", () => {
   assert.throws(
     () => parseThemeQualityRisk('{"schema_version":1,"constituents":[]}'),
