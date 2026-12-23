@@ -51,9 +51,18 @@ const SECTION_GROUPS: { parent: string; children: string[] }[] = [
 
 const CHILD_PARENT: Record<string, string> = {};
 const PARENT_CHILDREN: Record<string, string[]> = {};
+const THEME_SECTION_NUMBER: Record<string, number> = {};
 for (const group of SECTION_GROUPS) {
   PARENT_CHILDREN[group.parent] = group.children;
-  for (const child of group.children) CHILD_PARENT[child] = group.parent;
+  for (const child of group.children) {
+    CHILD_PARENT[child] = group.parent;
+    THEME_SECTION_NUMBER[child] = Object.keys(THEME_SECTION_NUMBER).length + 1;
+  }
+}
+
+function sectionNavLabel(title: string) {
+  const n = THEME_SECTION_NUMBER[title];
+  return n ? `${n}. ${title}` : title;
 }
 
 const COMPANIES: { name: string; ticker: string }[] = [
@@ -106,6 +115,7 @@ const COMPANIES: { name: string; ticker: string }[] = [
   { name: "Tesla", ticker: "TSLA" },
   { name: "TJ Maxx", ticker: "TJX" },
   { name: "Zara", ticker: "ITX.MC" },
+  { name: "Asos", ticker: "ASC.LSE" },
   { name: "Coach", ticker: "TPR" },
 ];
 
@@ -347,7 +357,7 @@ function ArticleSection({
         <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true" style={{ transform: open ? "rotate(0deg)" : "rotate(-90deg)" }}>
           <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <h2>{section.title}</h2>
+        <h2>{sectionNavLabel(section.title)}</h2>
         {sectionHasShort(section) ? <span className={styles.shortChip}>Short</span> : null}
       </button>
       {open ? (
@@ -428,7 +438,7 @@ export function OutlookArticle() {
         <select className={styles.jump} value={active} onChange={(e) => jump(e.target.value)} aria-label="Jump to section">
           {sections.map((s) => (
             <option key={s.title} value={s.title}>
-              {s.title}
+              {sectionNavLabel(s.title)}
             </option>
           ))}
         </select>
@@ -437,7 +447,7 @@ export function OutlookArticle() {
         <strong>Sections</strong>
         {sections.map((s) => (
           <button key={s.title} type="button" data-active={active === s.title ? "true" : "false"} data-child={CHILD_PARENT[s.title] ? "true" : "false"} onClick={() => jump(s.title)}>
-            {s.title}
+            {sectionNavLabel(s.title)}
           </button>
         ))}
       </nav>
