@@ -149,7 +149,7 @@ const CALL_MARKS: { side: "long" | "short"; phrase: string }[] = [
   {
     side: "long",
     phrase:
-      "We created the Consumer Behavior ’27: The Return of Dressing Up page to track the theme. I particularly like Inditex (ITX.MC: parent of Zara, Massimo Dutti), Revolve (RVLV), Abercrombie & Fitch (ANF) all of which have opportunities to capture spending across multiple pieces of the same outfit.",
+      "We created the [Consumer Behavior ’27: The Return of Dressing Up](/themes/consumer-behavior-27-the-return-of-dressing-up) page to track the theme. I particularly like Inditex (ITX.MC: parent of Zara, Massimo Dutti), Revolve (RVLV), Abercrombie & Fitch (ANF) all of which have opportunities to capture spending across multiple pieces of the same outfit.",
   },
   {
     side: "long",
@@ -252,7 +252,7 @@ function findCall(text: string) {
 }
 
 function isShortTheme(name: string) {
-  return /\bShort\b/.test(name) || name.includes("Modern Yuppie");
+  return /\bShort\b/.test(name);
 }
 
 function linkedNodes(text: string, color?: string, bold?: boolean) {

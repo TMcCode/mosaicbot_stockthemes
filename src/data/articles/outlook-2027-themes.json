@@ -10,9 +10,9 @@
   "The Great Consumer Convergence": [
     {
       "name": "Consumer Trends ’27: Lower-Income Discretionary Recovery",
-      "slug": "",
+      "slug": "consumer-trends-27-lower-income-discretionary-recovery",
       "blurb": "Lower-income households are closing the spending gap with higher-income households.",
-      "ready": false
+      "ready": true
     }
   ],
   "Uprooting the E-mail Job Economy": [
@@ -32,33 +32,33 @@
   "The Inevitable Return of the Going Out Top": [
     {
       "name": "Consumer Behavior ’27: The Return of Dressing Up",
-      "slug": "",
+      "slug": "consumer-behavior-27-the-return-of-dressing-up",
       "blurb": "Going-out clothes and full outfits are taking share back from basics.",
-      "ready": false
+      "ready": true
     }
   ],
   "A Shoe for Every Occasion": [
     {
       "name": "Consumer Behavior ’27: The Return of Dressing Up",
-      "slug": "",
+      "slug": "consumer-behavior-27-the-return-of-dressing-up",
       "blurb": "A faster shoe cycle follows the return of dressing up.",
-      "ready": false
+      "ready": true
     }
   ],
   "More is More": [
     {
       "name": "Consumer Behavior ’27: The Return of Dressing Up",
-      "slug": "",
+      "slug": "consumer-behavior-27-the-return-of-dressing-up",
       "blurb": "Smaller add-on purchases turn one outfit into repeat spending.",
-      "ready": false
+      "ready": true
     }
   ],
   "Who Gets Grandma’s Chanel?": [
     {
       "name": "Resale & Recommerce ’27: Vintage & Heritage Collecting",
-      "slug": "",
+      "slug": "resale-recommerce-27-vintage-heritage-collecting",
       "blurb": "Inherited luxury and vintage goods need a marketplace to change hands.",
-      "ready": false
+      "ready": true
     }
   ],
   "The Premiumization of Calories": [
