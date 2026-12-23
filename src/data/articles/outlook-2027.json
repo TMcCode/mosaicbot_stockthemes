@@ -573,7 +573,8 @@
         },
         {
           "type": "para",
-          "text": "And now for the important stuff…"
+          "text": "And now for the important stuff…",
+          "afterThemes": true
         }
       ]
     },

@@ -10,7 +10,7 @@ import themeMap from "@/data/articles/outlook-2027-themes.json";
 import { ChartBlock } from "./OutlookCharts";
 import styles from "./outlookArticle.module.css";
 
-type Block = { type: "para"; text: string } | { type: "chart"; id: string };
+type Block = { type: "para"; text: string; afterThemes?: boolean } | { type: "chart"; id: string };
 type Section = { title: string; blocks: Block[] };
 type ThemeSlot = { name: string; slug: string; blurb: string; ready: boolean };
 
@@ -358,7 +358,7 @@ function ArticleSection({
       {open ? (
         <>
           {section.blocks.map((block, i) => {
-            if (block.type === "para") return <RichText key={i} text={block.text} />;
+            if (block.type === "para") return block.afterThemes ? null : <RichText key={i} text={block.text} />;
             const next = section.blocks[i + 1];
             const prev = section.blocks[i - 1];
             const pairWith = block.id === "realreal" ? "durables" : block.id === "grocery" ? "impulse" : null;
@@ -379,6 +379,9 @@ function ArticleSection({
             return <ChartBlock key={block.id + String(i)} id={block.id} />;
           })}
           <ThemeCards title={section.title} />
+          {section.blocks.map((block, i) =>
+            block.type === "para" && block.afterThemes ? <RichText key={`after-${i}`} text={block.text} /> : null,
+          )}
           {children.map((child) => (
             <ArticleSection
               key={child.title}
@@ -451,16 +454,16 @@ export function OutlookArticle() {
           <img
             className={styles.heroImage}
             src={catalog.articles[0].image}
-            alt="15 Themes for 2027"
+            alt="15 Consumer Themes for 2027"
             width={1024}
             height={535}
           />
           <div className={styles.heroTitle}>
-            <h1>15 Themes for 2027</h1>
+            <h1>15 Consumer Themes for 2027</h1>
             <a
               className={styles.download}
               href="/articles/2027-outlook.pdf"
-              download="15 Themes for 2027.pdf"
+              download="Stockthemes.ai 15 Consumer Themes for 27.pdf"
               aria-label="Download PDF"
               title="Download PDF"
             >
