@@ -123,6 +123,21 @@ const CALL_MARKS: { side: "long" | "short"; phrase: string }[] = [
   {
     side: "long",
     phrase:
+      "I like MICC as a somewhat unconventional GLP-1 trade heading into 2027. The food industry has spent decades figuring out how to sell Americans more calories for less money. The next decade should reward those who figure out how to do the opposite.",
+  },
+  {
+    side: "long",
+    phrase:
+      "That somebody could be OPENLANE (OPLN), which operates a digital wholesale vehicle auction marketplace. On its November earnings call, management noted that while EVs accounted for ~15% of maturing leases across its customers, they represented more than 30% of vehicles being returned. Even more interesting, dealerships themselves are less inclined to purchase these vehicles, meaning a disproportionate share ultimately finds its way into OPENLANE’s higher-rev auction channels.",
+  },
+  {
+    side: "long",
+    phrase:
+      "I like Chewy (CHWY, -17% YTD) to express this theme. Chewy has spent years building recurring relationships with American pet owners through food delivery, with Autoship customers now accounting for 85% of sales. The opportunity over the next several years is to monetize the aging of that existing customer base through prescription meds, therapeutic diets and veterinary services. Its acquisition of vet clinic operation Modern Animal further positions Chewy to capture a greater share of the pet healthcare wallet. Chewy does not need America to take in more dogs – it just needs to sell more to the same aging dogs.",
+  },
+  {
+    side: "long",
+    phrase:
       "With Bath & Body Works (BBWI: 0.4x P/S NTM), American Eagle (AEO: 0.5x P/S NTM) and Steve Madden (SHOO: 0.8x P/S NTM) trading at significant historical discounts, I think there’s room for upside if consumers start replacing some of the purchases they’ve been deferring over the last several years.",
   },
   {
