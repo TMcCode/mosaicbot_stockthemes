@@ -8,7 +8,7 @@ import articleStyles from "@/components/articles/outlookArticle.module.css";
 import pageStyles from "../../page.module.css";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "15 Consumer Themes for 2027",
+  title: "The Great American Trade-Off: 15 Consumer Themes for 2027",
   description:
     "Heading into 2027, lower-income spending is recovering. The open question is whether that brings back deferred purchases or locks in the cheaper habits that replaced them.",
   path: "/articles/2027-outlook",
@@ -16,7 +16,7 @@ export const metadata: Metadata = buildPageMetadata({
     path: "/articles/2027-outlook.jpg",
     width: 1024,
     height: 535,
-    alt: "15 Consumer Themes for 2027",
+    alt: "The Great American Trade-Off: 15 Consumer Themes for 2027",
   },
 });
 

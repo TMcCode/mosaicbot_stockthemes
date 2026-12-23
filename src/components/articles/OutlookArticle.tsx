@@ -470,16 +470,16 @@ export function OutlookArticle() {
           <img
             className={styles.heroImage}
             src={catalog.articles[0].image}
-            alt="15 Consumer Themes for 2027"
+            alt="The Great American Trade-Off: 15 Consumer Themes for 2027"
             width={1024}
             height={535}
           />
           <div className={styles.heroTitle}>
-            <h1>15 Consumer Themes for 2027</h1>
+            <h1>The Great American Trade-Off: 15 Consumer Themes for 2027</h1>
             <a
               className={styles.download}
               href="/articles/2027-outlook.pdf"
-              download="Stockthemes.ai 15 Consumer Themes for 27.pdf"
+              download="Stockthemes.ai The Great American Trade-Off 15 Consumer Themes for 27.pdf"
               aria-label="Download PDF"
               title="Download PDF"
             >
