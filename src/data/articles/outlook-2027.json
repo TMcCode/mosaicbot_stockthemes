@@ -1,0 +1,610 @@
+{
+  "sections": [
+    {
+      "title": "Intro",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "In November of last year, American households in the bottom third of income distribution were growing their spending at less than a quarter of the rate of the top third – in November ‘26, the bottom third was the fastest growing income level."
+        },
+        {
+          "type": "para",
+          "text": "In November 2025, BofA card data showed spending among lower-income households growing just 0.6% YoY, compared to 2.6% for higher-income spending households. Fast forward 12 months and those growth rates are 5.9% and 4.6% respectively. You can see a similar trend in wage growth."
+        },
+        {
+          "type": "chart",
+          "id": "spending_wages"
+        },
+        {
+          "type": "para",
+          "text": "Few narratives have dominated the discussions of the American consumer over the past several years quite like the K-shaped economy. Rising asset prices supported spending among wealthier households, while those further down the income distribution contended with the cumulative impacts of inflation on everyday necessities."
+        },
+        {
+          "type": "para",
+          "text": "There’s two ways the K-shaped economy may start to unwind: the bottom can catch up or the top can come down. Heading into 2027, there’s reason both should be considered."
+        },
+        {
+          "type": "para",
+          "text": "Seas of words have been written about which companies stand to benefit from AI and which it’ll disrupt. Considerably less attention has been paid to where those employees spend their paychecks. If AI kills the email job, who eats the $18 Sweetgreen (SG: +82% YTD) salad? Who takes the European summer vacation (VIK: +35% YTD)?"
+        },
+        {
+          "type": "para",
+          "text": "If AI-exposed companies are a harbinger, we may start to get an answer in ‘27. Stanford’s latest analysis of ADP payroll data shows employment among 22- to 25-year olds declining 4.2% in occupations most exposed to AI vs. -1.3% for those lease-exposed."
+        },
+        {
+          "type": "chart",
+          "id": "canaries"
+        },
+        {
+          "type": "para",
+          "text": "While we can’t attribute this divergence entirely to AI, we do know these are consumers entering their prime years of furnishing apartments, building wardrobes, planning weddings and saving for homes. And even the specter of losing a job in this environment can make a consumer reconsider a new car, a wedding ring or other big purchase. Real changes are happening in consumer behaviors across income cohorts because of AI – and this will impact consumer stocks."
+        },
+        {
+          "type": "para",
+          "text": "If the defining consumer divide of the past five years was between those who own assets and those who primarily depend on paychecks, the next five could increasingly be defined by those whose jobs benefit from AI and those whose jobs compete with it."
+        },
+        {
+          "type": "para",
+          "text": "I’ve spent my career analyzing alternative data to understand where consumer are shifting their time and money, where companies are hiring and investing and what those changes might tell us about where stocks are headed. One thing I’ve come to respect is that time, money and increasingly food appetites are finite."
+        },
+        {
+          "type": "para",
+          "text": "At its core, thematic investing is about understanding tradeoffs. A dollar [spent on Levi’s denim](https://www.glossy.co/fashion/can-activewear-brands-launching-jeans-really-compete-in-the-denim-category/) might have previously gone to Lululemon leggings. A dollar [spent on sports betting](https://www.nber.org/papers/w33108) might otherwise have gone into a brokerage account. An evening spent [playing video games](https://www.logitech.com/blog/2025/12/05/from-tapping-pints-to-tapping-keys-gen-z-men-ditch-bars-for-gaming/) might otherwise have been spent at a bar."
+        },
+        {
+          "type": "para",
+          "text": "For consumer investors in ‘27, we need to know 1) who will have the next dollar to spend? and then 2) where will it go? and 3) at whose expense? With that in mind, I’ve come up with 20 investment themes that best express what I think are the answers to those 3 questions."
+        }
+      ]
+    },
+    {
+      "title": "Who will have the next dollar to spend?",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "The two arms of the K-shaped economy may finally be coming together."
+        }
+      ]
+    },
+    {
+      "title": "The Great Consumer Convergence",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "As mentioned above, lower-income households are now outpacing other income levels for both wage and spending growth. So where are those incremental dollars going? BofA’s latest [Consumer Checkpoint](https://institute.bankofamerica.com/content/dam/economic-insights/consumer-checkpoint-december-2026.pdf) shows lower-income households outperforming wealthier counterparts in spending growth at non-store retailers while lagging expensive discretionary categories like travel. The convergence starts, of course, with necessities – but what interests me is which other categories will start to benefit."
+        },
+        {
+          "type": "para",
+          "text": "Could the biggest beneficiaries of a consumer convergence be the same companies that suffered most from the trade-down in the first place? Walmart and Costco spent much of this inflationary period acquiring more affluent customers – and they’ve reaped benefits. But I suspect a recovery in purchasing power could disproportionately benefit the retailers the lower-income customers cut back on."
+        },
+        {
+          "type": "chart",
+          "id": "categories"
+        },
+        {
+          "type": "para",
+          "text": "With Bath & Body Works (BBWI: 0.4x P/S NTM), American Eagle (AEO: 0.5x P/S NTM) and Steve Madden (SHOO: 0.8x P/S NTM) trading at significant historical discounts, I think there’s room for upside if consumers start replacing some of the purchases they’ve been deferring over the last several years."
+        },
+        {
+          "type": "para",
+          "text": "Track our [K-Shaped Economy](/themes/consumer-trends-26-k-shaped-consumption) page to see track how this theme is playing out."
+        }
+      ]
+    },
+    {
+      "title": "Uprooting the E-mail Job Economy",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Email job economy staples Sweetgreen (SG: +82% YTD), Greggs (GRG.LSE: +32% YTD), Aritzia (ATZ.TO: +28% YTD) and new IPO Reformation (REF: +28% YTD) performed well in 2026. But if AI efficiency and job reduction proliferates then how can the email job economy sustain?"
+        },
+        {
+          "type": "para",
+          "text": "We’ve been tracking the ‘email job economy’ for a couple of years via the ‘[Urban Educated](/themes/archetypes-26-urban-educated)’ and ‘[Modern Yuppies’](/themes/archetypes-24-modern-yuppie) themes. And they’ve both outperformed the market – that seems like a paradox to me considered where AI gains are expected to come from (white collar labor)."
+        },
+        {
+          "type": "chart",
+          "id": "overlay"
+        },
+        {
+          "type": "para",
+          "text": "Slow hiring and reduced white collar positions means fewer customers in the ‘young urban professional’ economy. Even for employed workers, diminished job security gives existing customers a reason to reconsider spending $90 a week on lunch. Unlike the pandemic, when office workers simply relocated their spend to the suburbs – this is a mental shift in budget."
+        },
+        {
+          "type": "para",
+          "text": "If we do start to see mass job reduction, I’m adding a short Modern Yuppie basket to my watchlist – particularly New York Times, Duolingo, Spotify and Doordash, who have all benefited greatly from the rise of the email job economy."
+        }
+      ]
+    },
+    {
+      "title": "Where will the next dollar go?",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Sometimes the most expensive thing about a new pair of jeans is the outfit you now have to build around them."
+        }
+      ]
+    },
+    {
+      "title": "The Inevitable Return of the Going Out Top",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Much has already been written about the death of athleisure and the resurgence of denim. And we’ve seen that play out with Lululemon (LULU: -57% YTD) most famously, but in 2027 I wonder how much of the consumer’s wardrobe you must replace when you change the cut of your jeans."
+        },
+        {
+          "type": "para",
+          "text": "I’ve noticed a pair of shoes that looked great with skinny jeans might look ridiculous with wide-leg jeans. A cropped shirt that worked with high-waisted pants might reveal considerably more than intended with the return of low-rise denim. One of the wonderful things about the fashion business is its ability to render perfectly functional products obsolete."
+        },
+        {
+          "type": "para",
+          "text": "To see just how dramatically preferences have shifted, we analyzed archived product listings from Nordstrom, Zara and Asos going back to 2019. At their earliest observations, high-rise jeans accounted for at least 93% of identified styles across the three retailers. Today the three retailers on average have only 50% high rise."
+        },
+        {
+          "type": "chart",
+          "id": "denim"
+        },
+        {
+          "type": "para",
+          "text": "So what’s happening above the waist? We classified women’s top featuring details like lace, satin, sheer fabric, sequins and halter necklines – what millennial women might affectionately remember as the ‘going out top’. At Nordstrom, those went from 8% in ‘24 to 25% of observed styles today. Meanwhile, the share of basics has more than halved since ’23."
+        },
+        {
+          "type": "chart",
+          "id": "goingout"
+        },
+        {
+          "type": "para",
+          "text": "On its [December earnings call](https://www.nasdaq.com/articles/american-eagle-aeo-q3-2026-earnings-call-transcript), American Eagle management specifically called out accelerating denim cycles, highlighting low-rise, baggy, bootcut and flare silhouettes. Levi’s [admitted to being caught off guard](https://www.bloomberg.com/news/articles/2026-10-07/levi-growth-slows-after-it-marketed-baggy-jeans-over-low-rise) by the speed of the low-rise revival. This should trigger replacement across apparel types. If fashion cycles are accelerating just as lower-income consumer regain purchasing power, could we be entering a particularly strong apparel replacement cycle?"
+        },
+        {
+          "type": "para",
+          "text": "We created the Consumer Behavior ’27: The Return of Dressing Up page to track the theme. I particularly like Inditex (ITX.MC: parent of Zara, Massimo Dutti), Revolve (RVLV), Abercrombie & Fitch (ANF) all of which have opportunities to capture spending across multiple pieces of the same outfit."
+        },
+        {
+          "type": "para",
+          "text": "Track our The Return of Dressing Up theme here."
+        }
+      ]
+    },
+    {
+      "title": "A Shoe for Every Occasion",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "One of the more remarkable accomplishments of the athletic footwear industry over the past decade was convincing its consumer that it was perfectly acceptable to wear the same pair of shoes to the office, dinner and a wedding. But if this behavior shifts back again, shoe brands and retailers should see a strong shoe replacement cycle."
+        },
+        {
+          "type": "chart",
+          "id": "shoes"
+        },
+        {
+          "type": "para",
+          "text": "And there are some early indications of a shift. According to Circana, ballet flats and pumps grew in Q3 despite a declining broader fashion footwear category. Meanwhile, Steve Madden called out particular strength in Mary Janes, loafers, heels and dress shoes across its portfolio. More telling, on its December earnings call, Caleres disclosed that fashion footwear outperformed athletic footwear by 11pp at Famous Footwear during Q3. Management planned to increase non-athletic merchandise penetration by more than 300bps in Q4."
+        },
+        {
+          "type": "para",
+          "text": "The best way to play the accelerated shoe cycle would be via Caleres (CAL: owner of Famous Footwear), Designer Brands (DBI: owner of DSW) and TJ Maxx (TJX)."
+        }
+      ]
+    },
+    {
+      "title": "More is More",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "One of the unfortunate things about minimalism, at least from the perspective of someone selling merchandise, is that it requires very little of it."
+        },
+        {
+          "type": "para",
+          "text": "After several years of quiet luxury, capsule wardrobes and the clean girl aesthetic, I wonder if we’re entering a fashion cycle in which more is more. And a cheap way to participate may be to accessorize the wardrobe you already own."
+        },
+        {
+          "type": "para",
+          "text": "According to [Pinterest’s 2027 trend report](https://business.pinterest.com/pdf/pinterest-predicts/2027-trend-report/), searches for “2010’s fashion” increased 125%, “chic accessories” +130% and “mixed pattern outfit” +35%. Meanwhile, outbound clicks for “chunky layered necklace” increased +130%."
+        },
+        {
+          "type": "para",
+          "text": "If minimalism is giving way to maximalism, there’s a relatively straightforward investment implication – it will take considerably more merchandise to complete an outfit."
+        },
+        {
+          "type": "chart",
+          "id": "pinterest"
+        },
+        {
+          "type": "para",
+          "text": "Increasingly, from Labubus hanging off handbags to the proliferation of bag charms, even our accessories need accessories. Crocs (CROX) has already demonstrated just how lucrative this can be. Those little plastic charms people stick into the holes of their shoes accounted for 8% of Crocs brand sales in ’25. In an [interview with Glossy last year](https://www.glossy.co/fashion/luxury/luxury-briefing-bag-first-charm-later-coachs-formula-for-repeat-gen-z-luxury-spending/), Coach CEO Todd Kahn described how customers who might previously have taken six months to make a second purchase were returning in as little as three weeks to buy a charm, strap or piece of jewelry."
+        },
+        {
+          "type": "para",
+          "text": "I like Coach (TPR), Pandora A/S (PNDORA.CO) and Crox (CROX) as major beneficiaries of this trend. All three have figured out how to turn a relatively infrequent purchase into a series of smaller, recurring ones."
+        }
+      ]
+    },
+    {
+      "title": "Who Gets Grandma’s Chanel?",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Much has been written about the [Great Wealth Transfer](/groups/great-wealth-transfer) and which banks, brokerages and wealth managers stand to benefit as baby boomers pass their financial assets on to younger generations. There’s less talk about the assets in their closet."
+        },
+        {
+          "type": "para",
+          "text": "On its [October earnings call](https://s25.q4cdn.com/440516453/files/content_files/REAL-Q3_26-Earnings-Combined-Prepared-Remarks.pdf), luxury resale platform TheRealReal (REAL) disclosed that its trusts and estates team sourced 35% more items than it did a year earlier. So apparently, TheRealReal has a trusts and estates team. Meanwhile, on the other side of the transaction, demand for vintage merchandise on the platform has increased more than 400% since 2020, and the number of Gen Z buyers has grown more than 60% since 2023."
+        },
+        {
+          "type": "para",
+          "text": "One of the more interesting challenges of operating a luxury resale marketplace is convincing people to part with their beloved, hard-earned goods. Inherited items can have less of that attachment."
+        },
+        {
+          "type": "chart",
+          "id": "realreal"
+        },
+        {
+          "type": "chart",
+          "id": "durables"
+        },
+        {
+          "type": "para",
+          "text": "In ’27, The RealReal expects to introduce a feature allowing consumers to upload a photo of an item and receive an estimate of what it’s worth. As ease of use accelerates across resale sites, handbags, watches & jewelry that have been sitting in closets may start to see the light of day."
+        },
+        {
+          "type": "para",
+          "text": "While The RealReal (REAL) is perhaps the most obvious beneficiary of this trend, I’m less enthusiastic about paying 50x NTM earnings for the privilege. To play this theme, I’m looking at London-listed Austion Technology Group (ATG.LSE, 12x P/E NTM), which owns EstatesSales.NET, LiveAuctioneers and vintage furniture marketplace Chairish. Its Arts & Antiques business grew revenue 11% on a pro forma basis in FY26, while the business recorded its first half-year of merchandise volume growth in three years."
+        }
+      ]
+    },
+    {
+      "title": "The Battle for the American Appetite",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "For decades, the American food industry could count on expanding waistlines to help grow sales. That’s over. Which themes can still figure out a way to win?"
+        }
+      ]
+    },
+    {
+      "title": "The Premiumization of Calories",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "One of the more interesting questions facing the American food industry is whether a consumer who eats 20% fewer calories will necessarily spend 20% less money on food. A [Cornell study](https://news.cornell.edu/stories/2025/12/ozempic-changing-foods-americans-buy) found that households starting GLP-1 medications reduced grocery spending by 5.3% within six months, with higher-income households cutting spending by 8.2%. Yogurt, fresh fruit, nutrition bars and meat snacks were among the few beneficiaries."
+        },
+        {
+          "type": "para",
+          "text": "But what happens AFTER those first six months?"
+        },
+        {
+          "type": "para",
+          "text": "In November, [Circana published research](https://www.circana.com/post/new-circana-research-reveals-glp-1-consumers-are-resetting-spending-habits-not-just-reducing-them) tracking household purchases through the second year of GLP-1 treatment. By year two, restaurant spending relative to nonusers had recovered nearly all of its initial decline. More surprisingly, relative spending on candy and frozen desserts actually surpassed pretreatment levels."
+        },
+        {
+          "type": "para",
+          "text": "I suspect there’s a particularly attractive opportunity for companies that can convince consumers to spend more PER calorie. If you’re only going to eat two bites of ice cream, you might as well make them premium ones."
+        },
+        {
+          "type": "para",
+          "text": "Consider The Magnum Ice Cream Company (MICC), the owner of Ben & Jerry’s and Magnum Ice Cream. In its October trading update, management specifically highlighted a shift in American consumer preferences away from larger tubs toward premium and handheld formats. Global volumes increased 7.3% YoY."
+        },
+        {
+          "type": "chart",
+          "id": "glp1"
+        },
+        {
+          "type": "para",
+          "text": "I like MICC as a somewhat unconventional GLP-1 trade heading into 2027. The food industry has spent decades figuring out how to sell Americans more calories for less money. The next decade should reward those who figure out how to do the opposite."
+        }
+      ]
+    },
+    {
+      "title": "The Death of the Impulse Purchase",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Much of the discussion around GLP-1s on packaged food companies has centered around suppression of appetite. Less attention has been paid to the disappearance of the occasions on which consumers are tempted in the first place."
+        },
+        {
+          "type": "para",
+          "text": "According to [Brick Meets Click](https://www.brickmeetsclick.com/presses/u-s-egrocery-sales-for-3q26-climb-21-versus-last-year), online grocery sales grew 20.7% YoY in 3Q26, marking eight consecutive quarters of growth exceeding 20%. A record 20.9% of American grocery spending now takes place online, with in-store spending actually declining YoY in the quarter.  Studies on grocery basket data point the same way. A 2024 [Marketing Science](https://ideas.repec.org/a/inm/ormksc/v43y2024i3p506-522.html) study of ~2M grocery trips found that Instacart baskets contained 5-7% fewer impulse purchases, including candy, bakery desserts and savory snacks, and that shortfall was not made up on other trips. An earlier Harvard-led study found the same pattern within households: online baskets were 44% larger, yet shoppers spent less on candy and desserts."
+        },
+        {
+          "type": "chart",
+          "id": "grocery"
+        },
+        {
+          "type": "chart",
+          "id": "impulse"
+        },
+        {
+          "type": "para",
+          "text": "Now consider what’ll happen when AI agents begin replenishing our groceries on our behalf. Our AI assistants will be considerably better at sticking to groceries lists than us. So while a consumer may spend considerably more on premium snacks she intends to buy, she may spend considerably less on the impulse snacks she never intended to buy."
+        },
+        {
+          "type": "para",
+          "text": "I’d be particularly cautious about PepsiCo (PEP: 16.4x P/E NTM), which has the unfortunate distinction of selling both the bag of Doritos and the cold Pepsi you had no intention of buying when you walked into the store."
+        }
+      ]
+    },
+    {
+      "title": "Pick Another Protein? Sheeitt We May Have To",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "In what was arguably the [best campaign ad of the ’26 midterms](https://www.youtube.com/shorts/ozTp2-tou5I), Scott Colom capitalized on incumbent MS Senator Cindy Hyde-Smith’s suggestion that Americans frustrated with rising beef prices had plenty of other proteins to choose from. Mississippi voters took the advice and picked another senator. Stubbornly high beef prices might mean, however, they still may have to pick other proteins."
+        },
+        {
+          "type": "para",
+          "text": "In November ’22, substituting a [pound of boneless chicken breast](https://fred.stlouisfed.org/series/APU0000FF1101) for a [pound of ground beef](https://fred.stlouisfed.org/series/APU0000703112) would have saved the average American customer 43 cents. In November ’26, that same substitution would have saved them $2.74."
+        },
+        {
+          "type": "para",
+          "text": "Despite the widening price differential, Americans have been remarkably reluctant to give up the beef. The USDA estimates that per capita beef availability declined from 59.2 pounds in ’25 to just 59.1 pounds ’26. They expect it to fall to 58.1 pounds in ’27."
+        },
+        {
+          "type": "chart",
+          "id": "beef"
+        },
+        {
+          "type": "para",
+          "text": "One of the wonderful things about chickens, at least from an economists perspective, is how quickly you can make more of them. Between ’25 and ’27, the [USDA expects](https://www.ers.usda.gov/media/30538/ldp-m-390.pdf) American beef production to decline by nearly 1.5B pounds while chicken production increases by nearly 1.8B. Pilgrim’s Pride (PPC) reported a [66% decline](https://www.sec.gov/Archives/edgar/data/802481/000080248126000077/a2026_q3ppcex991earnings.htm) in net income amid a significant increase in chicken supply."
+        },
+        {
+          "type": "para",
+          "text": "So who benefits when Americans are willing to eat more chicken and there’s too much of it? [Chicken buyers](/themes/restaurant-inputs-26-chicken-buyers) like McDonald’s (MCD). At its [September investor day](https://stockanalysis.com/stocks/mcd/transcripts/746101-investor-day-2026/), management estimated that across its ten largest markets, chicken represented a $130b restaurant category growing more than 5% annually, compared with $50b for beef growing around 3%. McDonald’s is making plans to increase their chicken sales share as it completes its upgraded chicken prep rollout across its six largest markets and expand testing of hand-breaded chicken."
+        }
+      ]
+    },
+    {
+      "title": "We Have DoorDash at Home",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "At some point, the air fryer became one of the more formidable competitors to the American restaurant industry. So while I think MCD will be a relative restaurant winner, I am weary of the restaurant industry at-large."
+        },
+        {
+          "type": "para",
+          "text": "For years, the tradeoff between eating at home and ordering takeout was largely one of time vs. money. But today you can throw some Just Bare chicken bites (not sponsored) into an air fryer, open a bottle your favorite condiment and have a reasonably convincing approximation of your favorite fast-food chicken order in less time than it takes a DoorDash driver to pick it up."
+        },
+        {
+          "type": "para",
+          "text": "According to [Conagra’s Future of Frozen Food report](https://www.conagrabrands.com/files/future-of-frozen-report-2026), restaurant-inspired frozen foods have become a $14.3B annual business. Frozen crispy chicken, pork dumplings and bulgogi chicken grew volumes at annualized rates of 107%, 50% and 41% respectively over the three years ending October ’25."
+        },
+        {
+          "type": "chart",
+          "id": "frozen"
+        },
+        {
+          "type": "para",
+          "text": "Chicken producer Pilgrim’s Pride (PPC) – in the same quarter in which its net income declined 66%, retail sales of its [Just Bare brand grew more than 25%.](https://www.sec.gov/Archives/edgar/data/802481/000080248126000077/a2026_q3ppcex991earnings.htm)"
+        },
+        {
+          "type": "para",
+          "text": "But at risk of getting lost in the sauce, my favorite way to play this trend is via The Marzetti Company (MZTI, -32% YTD). The Marzetti Company makes, among other things, the Chick-Fil-A sauces, Subway sauces and Texas Roadhouse dinner rolls you can buy at the grocery store. In the summer quarter, Texas Roadhouse frozen dinner roll sales grew 21.3%, capturing 22% of the entire category. In November, Chick-fil-A launched a spicy version of its signature sauce in restaurants nationwide."
+        },
+        {
+          "type": "chart",
+          "id": "rolls"
+        },
+        {
+          "type": "para",
+          "text": "On its latest earnings call, Marzetti disclosed plans to bring that same sauce to grocery stores in February ’27. Chick-fil-A does the marketing and Marzetti increasingly captures the spending as Americans increasingly opt for chicken in the air fryer."
+        },
+        {
+          "type": "para",
+          "text": "You can track the at-home eating theme [here](/themes/consumer-behavior-25-at-home-eating)."
+        }
+      ]
+    },
+    {
+      "title": "The Battle for the Gas Station Fridge",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Americans purchased ~146m more energy drinks in the 13 weeks ending November 14 than they did over the same period last year.  Three brands - Alani Nu, Bloom and Ghost – accounted for approximately 150 million of them. How many additional energy drinks did Monster Beverage (MNST) sell across its US portfolio? Approximately zero. This is according to Nielsen scanner data published in [Monster’s own December investor presentation](https://www.sec.gov/Archives/edgar/data/865752/000110465926133389/tm2630870d1_ex99-1.htm)."
+        },
+        {
+          "type": "chart",
+          "id": "energyunits"
+        },
+        {
+          "type": "para",
+          "text": "Competition in the energy drink business is hardly a new phenomenon but the setting of the competition is now shifting. Monster has long been a gas station stalwart. In the four weeks ending November 15, 2025, Monster gained 110bps of dollar market share in US convenience stores. Fast forward a year and it LOST 260 bps, despite category sales nearly tripling."
+        },
+        {
+          "type": "chart",
+          "id": "energyshare"
+        },
+        {
+          "type": "para",
+          "text": "At a [Morgan Stanley conference earlier this month](https://www.investing.com/news/transcripts/celsius-holdings-at-morgan-stanley-conference-2027-reset-takes-shape-93CH-5062431),  Celsius (CELH) management explained that Alani Nu had gone from three or four SKUs in the average c-store in ’25 to occupying approximately an entire shelf in ’26. In ’27, management sees an opportunity to occupy as many as two."
+        },
+        {
+          "type": "para",
+          "text": "While the American appetite for caffeine appears practically insatiable, the amount of refrigerated shelf space at a gas station is finite. I’d consider Monster Beverage (MNST, 35x P/E NTM) a potential short here. The obvious pushback is that international sales [grew 28% last quarter](https://investors.monsterbevcorp.com/news-releases/news-release-details/monster-beverage-reports-2026-third-quarter-financial-results) and now account for 47% of revenue. But with consensus expecting another 13% in earnings growth in ’27, I’ll be seeing whose cans disappear to make room for Alani Nu when retailers reset their beverage assortments in between January and May."
+        }
+      ]
+    },
+    {
+      "title": "Chocolate Rains, Margin Gains",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Something tells me that the price of a Reese’s Peanut Butter Cup will come down considerably slower than its rise in ’25 and ’26. Seems always happen that way."
+        },
+        {
+          "type": "para",
+          "text": "After poor harvests in West Africa sent cocoa prices soaring to ~$13k per metric ton in December ’24, chocolate manufacturers spent much of the following two years passing those costs along to consumers."
+        },
+        {
+          "type": "chart",
+          "id": "cocoa"
+        },
+        {
+          "type": "para",
+          "text": "Today, cocoa trades ~$5,700 and even fell to as low as $3k earlier in the year."
+        },
+        {
+          "type": "para",
+          "text": "Given the extent to which chocolate manufacturers hedge their commodity exposure, much of the benefit of cheaper cocoa has yet to work its way through their income statements. Meanwhile, consumers have spent the better part of two years getting accustomed to considerably more expensive chocolate."
+        },
+        {
+          "type": "para",
+          "text": "Consider Hershey (HSY). In 3Q26, its North American confectionary business reported an ~11% decline in volume, offset by 13pp of pricing. Despite selling considerably less chocolate, segment profits increased 66% YoY."
+        },
+        {
+          "type": "chart",
+          "id": "margins"
+        },
+        {
+          "type": "para",
+          "text": "Now staples investors in ‘27 must consider how much of the savings from commodity deflation will be forced to return to consumers through lower prices and more promotions. I like Hershey (HSY, 18x P/E NTM) in ’27. At its March investor day, management outlined a framework for 15-20% adj. EPS growth next year. While management has since tempered expectations given higher freight and other input costs, consensus currently calls for just 9% growth – a fairly manageable target given the inelasticity we mentioned earlier around dessert spend even among GLP-1 penetration."
+        }
+      ]
+    },
+    {
+      "title": "The Unintended Consequences of Yesterday’s Purchases",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Yesterday’s enthusiasm means today’s expense."
+        }
+      ]
+    },
+    {
+      "title": "Too Many Boats on the Danube?",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "On the surface, business at Viking Cruises (VIK) appears to be booming. As of November 8, 2026, advance bookings for the 2027 season were up 17% YoY, with bookings per passenger cruise day up 8%. Dig a little deeper into the company’s regulatory filings, however, and an interesting divergence emerges."
+        },
+        {
+          "type": "para",
+          "text": "Viking’s ocean cruise business is adding 18% more capacity in ’27 against a 31% increase in advance bookings. Its river cruise business, meanwhile, is adding 13% more capacity against essentially flat advance bookings. Going back through Viking’s filings, I estimate the company entered November 2026 with ~31% more unsold river cruise passenger days than it had at the same point in November 2025."
+        },
+        {
+          "type": "para",
+          "text": "There is a fairly compelling explanation for some of this weakness. Unusually low water levels disrupted itineraries across the Rhine, Main and Danube this year, prompting Viking to issue [~$265m in goodwill vouchers](https://stockanalysis.com/stocks/vik/transcripts/736392-q3-2026/). Management believes the disruptions temporarily impacted booking behavior, and redeemed vouchers also reduce reported river booking values."
+        },
+        {
+          "type": "chart",
+          "id": "viking"
+        },
+        {
+          "type": "para",
+          "text": "Heading in ’27 I wonder how aggressively Viking will have to incentivize customers to fill those remaining cabins. A complimentary international flight here, a discounted cabin upgrade there, and the economics of an otherwise attractive incremental passenger can change considerably. With shares up 32% over the last year and consensus expectations of [38% EPS growth](https://stockanalysis.com/stocks/vik/forecast/), I’m adding Viking (VIK: 25.5x P/E NTM) as a short candidate. Americans can continue flocking to Europe next summer and Viking can still find itself with too many boats."
+        }
+      ]
+    },
+    {
+      "title": "Somebody Has to Sell All Those Tesla’s",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "Many drivers lease because of the optionality. If you find yourself driving a $20k car with the option to purchase it for $30k, you can simply hand someone the keys and walk away. In ’27, quite a few Americans will likely be handing someone the keys to their formerly leased EV."
+        },
+        {
+          "type": "para",
+          "text": "According to [Cox Automotive](https://www.coxautoinc.com/wp-content/uploads/2026/12/Q4-2026-Cox-Automotive-Forecast-and-2027-Outlook-Full-Presentation.FINAL_.pdf), ~589k EV leases will mature in ’27, up 96% YoY, with volumes expected to increase further in ’28. At a [Barclays conference ](https://stockanalysis.com/stocks/opln/transcripts/698782-barclays-us-auto-retail-virtual-summit-from-showroom-to-shareholder/)earlier this year, OPENLANE (OPLN) CEO Peter Kelly estimated that just 10-15% of EV lessees were purchasing their vehicles at lease expiration, compared with 60-80% of those leasing traditional ICEs and hybrid vehicles across the portfolios he discussed. So somebody will have to sell all those cars."
+        },
+        {
+          "type": "chart",
+          "id": "ev"
+        },
+        {
+          "type": "para",
+          "text": "That somebody could be OPENLANE (OPLN), which operates a digital wholesale vehicle auction marketplace. On its November earnings call, management noted that while EVs are accounted for ~15% of maturing leases across its customers, they represented more than 30% of vehicles being returned. Even more interesting, dealerships themselves are less inclined to purchase these vehicles, meaning a disproportionate share ultimately finds its way into OPENLANE’s higher-rev auction channels."
+        },
+        {
+          "type": "chart",
+          "id": "returns"
+        }
+      ]
+    },
+    {
+      "title": "America’s Four-Legged Baby Boomers",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "All those puppies interrupting zoom meetings in 2020 are about to enter their senior years. According to Vetsource’s analysis of ~6500 US veterinary practices, the average number of puppies and kittens seen per practice increased 26% between ’19 and ’21. By ’25, that number had fallen below pre-pandemic levels."
+        },
+        {
+          "type": "chart",
+          "id": "pets"
+        },
+        {
+          "type": "para",
+          "text": "Much has been written about the subsequent slowdown in the pet industry. But as these animals age, pet owners may have to reallocate spend toward their 4-legged geriatric."
+        },
+        {
+          "type": "para",
+          "text": "According to IDEXX’s analysis of ~7500 vet practices, the average senior pet generates 50% more annual diagnostic revenue for a veterinary practice than adult pet and nearly 3x that of a puppy or kitten. And IDEXX already sees evidence of the aging. On its November earnings call, IDEXX reported that US same-store clinical visits declined 1.8% YoY, while ‘domestic recurring companion animal diagnostic revenue’ (ie., checking to see if your pet is sick) grew 9.6% organically. Management specifically highlighted pets aged five and older as contributing to visit growth."
+        },
+        {
+          "type": "chart",
+          "id": "idexx"
+        },
+        {
+          "type": "para",
+          "text": "I suspect the next incremental dollar spent on America’s pets is more likely to go toward a blood test, arthritis medication or prescription diet than another subscription box or memory foam dog bed. I like Chewy (CHWY, -17% YTD) to express this theme. Chewy has spent years building recurring relationships with American pet owners through food delivery, with Autoship customers now accounting for 85% of sales. The opportunity over the next several years is to monetize the aging of that existing customer base through prescription meds, therapeutic diets and veterinary services. Its acquisition of vet clinic operation Modern Animal further positions Chewy to capture a greater share of the pet healthcare wallet. Chewy does not need America to take in more dogs – it just needs to sell more to the same aging dogs."
+        }
+      ]
+    },
+    {
+      "title": "To Wrap It Up",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "One of the useful things about working with consumer transaction data is the ability to follow the customer along their spending ‘journey’. If a customer who previously frequented Cava (CAVA) three times a week is now visiting once, I can dig into what they’re likely having for lunch the other four days. The answer has significant implications for an investor buying the stock in anticipation of an improving consumer environment."
+        },
+        {
+          "type": "para",
+          "text": "Heading into ’27, I think there’s a reasonable case to be made for a recovery in discretionary spending among lower-income Americans. I’m less convinced that the beneficiaries of that recovery will necessarily be the same companies that suffered through the preceding period of weakness. Consumers have had several years to discover cheaper alternatives, develop new habits, and sometimes find they quite like them."
+        },
+        {
+          "type": "para",
+          "text": "The same can be said for many of the themes discussed above. An improvement in purchasing power won’t necessarily reverse a shift in fashion preferences, restore an appetite suppressed by GLP-1s or convince someone who’s grown accustomed to having groceries delivered to spend more time in the checkout aisle."
+        },
+        {
+          "type": "para",
+          "text": "One key challenge of consumer investing is distinguishing between purchases that have been deferred and those that have been permanently displaced. That will be important in ’27."
+        },
+        {
+          "type": "para",
+          "text": "If nothing else, I hope this can serve as some ideas to watch in ‘27 that are rooted in evidence and data written by a professional consumer investor. It’s been great reading everyone’s outlook notes and I hope this note can add rather than subtract from investment discourse."
+        },
+        {
+          "type": "para",
+          "text": "And now for the important stuff…"
+        }
+      ]
+    },
+    {
+      "title": "Predictions for Which I Know Nothing About",
+      "blocks": [
+        {
+          "type": "para",
+          "text": "1. America’s next great fitness obsession: More people will compete in HYROX New York in ’27 than will finish the NYC Marathon. Participation in the (admittedly mult-day) fitness competition increased from 12,749 in ’25 [to 42,724 in ’26](https://www.hyresult.com/location/new-york), within striking distance of the marathon’s record [61,146 finishers](https://prod.nyrr.org/media-center/news/2026/11/02/2026-tcs-new-york-city-marathon-becomes-the-first-marathon-ever-to-exceed-60000-finisher-mark)."
+        },
+        {
+          "type": "para",
+          "text": "2. Japan wins the Women’s World Cup: [Kalshi’s odds](https://kalshi.com/markets/kxwcw/womens-world-cup/kxwcw-27) for Japan winning next summer’s Women’s World Cup in Brazil is just 7.2%. I’ll take the team that [outscored its opponents 29-1](https://www.jfa.jp/eng/nadeshikojapan/afc_womens_asiancup_2026/news/00036365/) across six matches at this year’s Asian cup without a single yellow card."
+        },
+        {
+          "type": "chart",
+          "id": "smash"
+        },
+        {
+          "type": "para",
+          "text": "3. Spider-Man beats Shrek and Elsa: Spider-Man: Beyond the Spider-Verse will outgross both Shrek 5 and Frozen III individually at the domestic box office. Its trailer [generated 272.5m views](https://gizmodo.com/spider-verse-and-sonic-4-are-some-of-the-biggest-trailers-ever-2000852082) in its first 24 hours – more than double than for Shrek 5 and the most ever for an animated film. Smash Mouth, however, will have a moment and All-Star will record its biggest ever week on Spotify and crack the US daily top 50 sometime this summer. I never knew Dane Cook was in the intro."
+        },
+        {
+          "type": "para",
+          "text": "4. Baseball heads south of the border: At least one 2026 MLB All-Star wil play a regular season game in Mexico before playing one in the United States in ’27. On December 21, the Mexican Baseball League [authorized each of its 20 clubs](https://lmb.com.mx/noticias/comunicado-oficial-postura-de-la-lmb-banorte-ante-la-situacion-laboral-de-las-grandes-ligas) to sign six additional MLB-affiliated players should the lockout delay Opening Day."
+        },
+        {
+          "type": "para",
+          "text": "5. The Bad Bunny baby boom: When SSA releases its annual baby name data next spring, Benito will be among the 750 most popular names for American boys, up from 1,002 in ’25. The Super Bowl – with 128m viewers - was the inspiration."
+        }
+      ]
+    }
+  ]
+}

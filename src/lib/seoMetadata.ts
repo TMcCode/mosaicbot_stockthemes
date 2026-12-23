@@ -22,11 +22,14 @@ type BuildPageMetadataArgs = {
   title: string;
   description: string;
   path: string;
+  image?: { path: string; width: number; height: number; alt: string };
 };
 
-export function buildPageMetadata({ title, description, path }: BuildPageMetadataArgs): Metadata {
+export function buildPageMetadata({ title, description, path, image }: BuildPageMetadataArgs): Metadata {
   const url = toAbsolute(path);
-  const ogImage = openGraphImageAsset();
+  const ogImage = image
+    ? { url: toAbsolute(image.path), width: image.width, height: image.height, alt: image.alt }
+    : openGraphImageAsset();
   return {
     title,
     description,

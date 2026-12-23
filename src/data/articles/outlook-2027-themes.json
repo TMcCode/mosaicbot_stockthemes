@@ -1,0 +1,156 @@
+{
+  "Intro": [
+    {
+      "name": "Consumer Trends ’26: K-Shaped Consumption",
+      "slug": "consumer-trends-26-k-shaped-consumption",
+      "blurb": "Lower-income spending and wage growth have moved ahead of higher-income households.",
+      "ready": true
+    }
+  ],
+  "The Great Consumer Convergence": [
+    {
+      "name": "Consumer Trends ’27: Lower-Income Discretionary Recovery",
+      "slug": "",
+      "blurb": "Lower-income households are closing the spending gap with higher-income households.",
+      "ready": false
+    }
+  ],
+  "Uprooting the E-mail Job Economy": [
+    {
+      "name": "Archetypes ’26: Urban Educated",
+      "slug": "archetypes-26-urban-educated",
+      "blurb": "White-collar job risk can shrink the lunch, apparel, and leisure budgets this group supported.",
+      "ready": true
+    },
+    {
+      "name": "Archetypes ’24: Modern Yuppie",
+      "slug": "archetypes-24-modern-yuppie",
+      "blurb": "The email-job consumer basket is exposed if hiring and job security keep weakening.",
+      "ready": true
+    }
+  ],
+  "The Inevitable Return of the Going Out Top": [
+    {
+      "name": "Consumer Behavior ’27: The Return of Dressing Up",
+      "slug": "",
+      "blurb": "Going-out clothes and full outfits are taking share back from basics.",
+      "ready": false
+    }
+  ],
+  "A Shoe for Every Occasion": [
+    {
+      "name": "Consumer Behavior ’27: The Return of Dressing Up",
+      "slug": "",
+      "blurb": "A faster shoe cycle follows the return of dressing up.",
+      "ready": false
+    }
+  ],
+  "More is More": [
+    {
+      "name": "Consumer Behavior ’27: The Return of Dressing Up",
+      "slug": "",
+      "blurb": "Smaller add-on purchases turn one outfit into repeat spending.",
+      "ready": false
+    }
+  ],
+  "Who Gets Grandma’s Chanel?": [
+    {
+      "name": "Resale & Recommerce ’27: Vintage & Heritage Collecting",
+      "slug": "",
+      "blurb": "Inherited luxury and vintage goods need a marketplace to change hands.",
+      "ready": false
+    }
+  ],
+  "The Premiumization of Calories": [
+    {
+      "name": "Packaged Foods ’26: Sweets, Bakery & Confection",
+      "slug": "packaged-foods-26-sweets-bakery-confection",
+      "blurb": "Fewer calories can still support premium sweets if each bite carries a higher price.",
+      "ready": true
+    }
+  ],
+  "The Death of the Impulse Purchase": [
+    {
+      "name": "Consumer Behavior ’25: At-Home Eating",
+      "slug": "consumer-behavior-25-at-home-eating",
+      "blurb": "Online baskets and planned replenishment leave less room for the snack that was never on the list.",
+      "ready": true
+    },
+    {
+      "name": "GLP-1 Short ’26: Snacks, Sweets & Sugary Drinks",
+      "slug": "glp-1-short-26-snacks-sweets-sugary-drinks",
+      "blurb": "Fewer store trips and stricter lists hit the impulse snack more than the planned one.",
+      "ready": true
+    }
+  ],
+  "Pick Another Protein? Sheeitt We May Have To": [
+    {
+      "name": "Restaurant Inputs ’26: Chicken Buyers",
+      "slug": "restaurant-inputs-26-chicken-buyers",
+      "blurb": "A wider beef-chicken price gap helps restaurants and buyers that can lean on chicken.",
+      "ready": true
+    }
+  ],
+  "We Have DoorDash at Home": [
+    {
+      "name": "Consumer Behavior ’25: At-Home Eating",
+      "slug": "consumer-behavior-25-at-home-eating",
+      "blurb": "Air-fryer meals, frozen restaurant copies, and grocery sauces compete with delivery.",
+      "ready": true
+    }
+  ],
+  "The Battle for the Gas Station Fridge": [
+    {
+      "name": "Packaged Foods ’26: Energy Drinks, Vitamins & Protein Bars",
+      "slug": "packaged-foods-26-energy-drinks-vitamins-protein-bars",
+      "blurb": "C-store shelf space is finite, and newer energy brands are taking share from the old staples.",
+      "ready": true
+    }
+  ],
+  "Chocolate Rains, Margin Gains": [
+    {
+      "name": "Packaged Foods ’26: Sweets, Bakery & Confection",
+      "slug": "packaged-foods-26-sweets-bakery-confection",
+      "blurb": "Cheaper cocoa can lift confection margins if promotions do not give the savings back.",
+      "ready": true
+    }
+  ],
+  "Too Many Boats on the Danube?": [
+    {
+      "name": "Experiences ’24: Cruises",
+      "slug": "experiences-24-cruises",
+      "blurb": "River capacity left to sell matters more than the headline booking growth rate.",
+      "ready": true
+    }
+  ],
+  "Somebody Has to Sell All Those Tesla’s": [
+    {
+      "name": "Auto Retail & Services ’26: Dealer Marketplaces & Auctions",
+      "slug": "auto-retail-services-26-dealer-marketplaces-auctions",
+      "blurb": "Maturing EV leases add used vehicles that dealers are less willing to buy back.",
+      "ready": true
+    }
+  ],
+  "America’s Four-Legged Baby Boomers": [
+    {
+      "name": "Pet Care ’24: Veterinary & Animal Health",
+      "slug": "pet-care-24-veterinary-animal-health",
+      "blurb": "Aging pandemic pets raise diagnostic and treatment spend at the clinic.",
+      "ready": true
+    },
+    {
+      "name": "Pet Care ’24: Pet Retail & Services",
+      "slug": "pet-care-24-pet-retail-services",
+      "blurb": "The same aging pets can shift retail spend toward prescriptions and therapeutic diets.",
+      "ready": true
+    }
+  ],
+  "To Wrap It Up": [
+    {
+      "name": "Consumer Trends ’26: K-Shaped Consumption",
+      "slug": "consumer-trends-26-k-shaped-consumption",
+      "blurb": "Lower-income spending can recover without sending the next dollar back to the same companies.",
+      "ready": true
+    }
+  ]
+}

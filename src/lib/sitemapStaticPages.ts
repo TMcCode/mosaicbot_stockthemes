@@ -10,6 +10,8 @@ export const SITEMAP_STATIC_PATHS: {
   { path: "/", label: "Home", changeFrequency: "daily", priority: 1 },
   { path: "/groups", label: "All groups", changeFrequency: "daily", priority: 0.9 },
   { path: "/themes", label: "All themes", changeFrequency: "daily", priority: 0.9 },
+  { path: "/articles", label: "All articles", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/articles/2027-outlook", label: "2027 Outlook: Who Gets the Next Dollar", changeFrequency: "monthly", priority: 0.65 },
   { path: "/compare", label: "Theme returns table", changeFrequency: "weekly", priority: 0.8 },
   { path: "/overlay", label: "Theme compare", changeFrequency: "weekly", priority: 0.75 },
   { path: "/feed", label: "Theme activity feed", changeFrequency: "daily", priority: 0.75 },
