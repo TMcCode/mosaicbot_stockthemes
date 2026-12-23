@@ -81,6 +81,7 @@ const COMPANIES: { name: string; ticker: string }[] = [
   { name: "The Marzetti Company", ticker: "MZTI" },
   { name: "Magnum Ice Cream Company", ticker: "MICC" },
   { name: "Sweetgreen", ticker: "SG" },
+  { name: "Instacart", ticker: "CART" },
   { name: "Lululemon", ticker: "LULU" },
   { name: "Reformation", ticker: "REF" },
   { name: "Aritzia", ticker: "ATZ.TO" },
