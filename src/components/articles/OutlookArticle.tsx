@@ -352,9 +352,27 @@ function ArticleSection({
       </button>
       {open ? (
         <>
-          {section.blocks.map((block, i) =>
-            block.type === "para" ? <RichText key={i} text={block.text} /> : <ChartBlock key={block.id + String(i)} id={block.id} />,
-          )}
+          {section.blocks.map((block, i) => {
+            if (block.type === "para") return <RichText key={i} text={block.text} />;
+            const next = section.blocks[i + 1];
+            const prev = section.blocks[i - 1];
+            const pairWith = block.id === "realreal" ? "durables" : block.id === "grocery" ? "impulse" : null;
+            if (pairWith && next?.type === "chart" && next.id === pairWith) {
+              return (
+                <div key={`${block.id}-${i}`} className={styles.pairCharts}>
+                  <ChartBlock id={block.id} compact />
+                  <ChartBlock id={pairWith} compact />
+                </div>
+              );
+            }
+            if (
+              (block.id === "durables" && prev?.type === "chart" && prev.id === "realreal") ||
+              (block.id === "impulse" && prev?.type === "chart" && prev.id === "grocery")
+            ) {
+              return null;
+            }
+            return <ChartBlock key={block.id + String(i)} id={block.id} />;
+          })}
           <ThemeCards title={section.title} />
           {children.map((child) => (
             <ArticleSection

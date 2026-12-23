@@ -255,6 +255,10 @@
   align-items: start;
 }
 
+.pairCharts > * {
+  min-width: 0;
+}
+
 @media (max-width: 800px) {
   .article {
     grid-template-columns: 1fr;

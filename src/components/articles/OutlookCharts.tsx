@@ -386,7 +386,7 @@ function HoverLines({
   labelIndexes?: number[];
   times?: number[];
   dots?: boolean;
-  marks?: { index: number; label: string; dy?: number }[];
+  marks?: { index: number; label: string; dy?: number; dx?: number; anchor?: "start" | "middle" | "end"; leader?: boolean }[];
   formatEnd?: (name: string, value: number) => string;
   showLegend?: boolean;
   width?: number;
@@ -538,10 +538,21 @@ function HoverLines({
         {marks?.map((mark) => {
           const v = series[0]?.data[mark.index];
           if (v == null) return null;
+          const x = xAt(mark.index);
+          const y = yAt(v);
+          const lx = x + (mark.dx ?? 0);
+          const ly = y + (mark.dy ?? -8);
+          const anchor = mark.anchor ?? "middle";
+          const lineX = anchor === "end" ? lx + 3 : anchor === "start" ? lx - 3 : lx;
           return (
-            <text key={mark.label} x={xAt(mark.index)} y={yAt(v) + (mark.dy ?? -8)} textAnchor="middle" fill={theme.text.primary} fontSize={11} fontWeight={600}>
-              {mark.label}
-            </text>
+            <g key={mark.label}>
+              {mark.leader ? (
+                <line x1={x} y1={y} x2={lineX} y2={ly - 3} stroke={theme.text.secondary} strokeWidth={1} />
+              ) : null}
+              <text x={lx} y={ly} textAnchor={anchor} fill={theme.text.primary} fontSize={11} fontWeight={600}>
+                {mark.label}
+              </text>
+            </g>
           );
         })}
         {hover != null ? <line x1={xAt(hover)} x2={xAt(hover)} y1={top} y2={top + plotH} stroke={theme.stroke.secondary} strokeWidth={1} /> : null}
@@ -573,17 +584,19 @@ function HBars({
   max,
   suffix = "",
   prefix = "",
+  compact = false,
 }: {
   rows: { label: string; value: number; display?: string; hi?: boolean }[];
   max: number;
   suffix?: string;
   prefix?: string;
+  compact?: boolean;
 }) {
   const theme = useHostTheme();
   const [hover, setHover] = useState<string | null>(null);
-  const width = 640;
-  const left = 190;
-  const right = 64;
+  const width = compact ? 380 : 640;
+  const left = compact ? 148 : 190;
+  const right = compact ? 48 : 64;
   const rowH = 28;
   const top = 8;
   const plotW = width - left - right;
@@ -797,39 +810,47 @@ function DenimChart() {
 function GoingOutChart() {
   const years = ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
   return (
-    <Stack gap={12}>
-      <Text size="small" weight="semibold">Tops with going-out details</Text>
-      <HoverLines
-        categories={years}
-        yMin={0}
-        yMax={60}
-        ticks={[0, 20, 40, 60]}
-        suffix="%"
-        dots
-        endLabels
-        formatEnd={(_name, value) => `${value.toFixed(0)}%`}
-        series={[
-          { name: "Nordstrom", data: [null, 12, 10, 4, 6, 8, 27, 25] },
-          { name: "ASOS", data: [null, 15, 14, 18, null, 22, 22, 29] },
-          { name: "Zara", data: [29, 17, 29, 30, 50, 34, 30, 33], dash: "5 4" },
-        ]}
-      />
-      <Text size="small" weight="semibold">Basic tops (tees, tanks, sweatshirts, sweaters)</Text>
-      <HoverLines
-        categories={years}
-        yMin={0}
-        yMax={60}
-        ticks={[0, 20, 40, 60]}
-        suffix="%"
-        dots
-        endLabels
-        formatEnd={(_name, value) => `${value.toFixed(0)}%`}
-        series={[
-          { name: "Nordstrom", data: [null, 52, 52, 53, 57, 45, 38, 25] },
-          { name: "ASOS", data: [null, 40, 39, 42, null, 42, 44, 32] },
-        ]}
-      />
-    </Stack>
+    <div className={styles.pairCharts}>
+      <Stack gap={8}>
+        <Text size="small" weight="semibold">Tops with going-out details</Text>
+        <HoverLines
+          categories={years}
+          yMin={0}
+          yMax={60}
+          ticks={[0, 20, 40, 60]}
+          suffix="%"
+          dots
+          endLabels
+          width={380}
+          height={260}
+          formatEnd={(_name, value) => `${value.toFixed(0)}%`}
+          series={[
+            { name: "Nordstrom", data: [null, 12, 10, 4, 6, 8, 27, 25] },
+            { name: "ASOS", data: [null, 15, 14, 18, null, 22, 22, 29] },
+            { name: "Zara", data: [29, 17, 29, 30, 50, 34, 30, 33], dash: "5 4" },
+          ]}
+        />
+      </Stack>
+      <Stack gap={8}>
+        <Text size="small" weight="semibold">Basic tops (tees, tanks, sweatshirts, sweaters)</Text>
+        <HoverLines
+          categories={years}
+          yMin={0}
+          yMax={60}
+          ticks={[0, 20, 40, 60]}
+          suffix="%"
+          dots
+          endLabels
+          width={380}
+          height={260}
+          formatEnd={(_name, value) => `${value.toFixed(0)}%`}
+          series={[
+            { name: "Nordstrom", data: [null, 52, 52, 53, 57, 45, 38, 25] },
+            { name: "ASOS", data: [null, 40, 39, 42, null, 42, 44, 32] },
+          ]}
+        />
+      </Stack>
+    </div>
   );
 }
 
@@ -897,7 +918,7 @@ function PinterestChart() {
   );
 }
 
-function GroceryChart() {
+function GroceryChart({ compact = false }: { compact?: boolean }) {
   const theme = useHostTheme();
   const [hover, setHover] = useState<string | null>(null);
   const colors = chartColors();
@@ -909,9 +930,9 @@ function GroceryChart() {
     <Stack gap={10}>
       <Text size="small" weight="semibold">Basket size</Text>
       {panels.map((panel) => {
-        const width = 640;
+        const width = compact ? 380 : 640;
         const left = 8;
-        const plotW = 520;
+        const plotW = compact ? 248 : 520;
         return (
           <Stack key={panel.title} gap={4}>
             <Text size="small" weight="semibold">{panel.title}</Text>
@@ -935,7 +956,7 @@ function GroceryChart() {
   );
 }
 
-function ImpulseChart() {
+function ImpulseChart({ compact = false }: { compact?: boolean }) {
   const theme = useHostTheme();
   const [hover, setHover] = useState<string | null>(null);
   const rows = [
@@ -943,9 +964,9 @@ function ImpulseChart() {
     { name: "Candy", v: -0.65 },
     { name: "Cold or frozen desserts", v: -0.52 },
   ];
-  const width = 640;
-  const left = 190;
-  const right = 24;
+  const width = compact ? 380 : 640;
+  const left = compact ? 138 : 190;
+  const right = compact ? 16 : 24;
   const min = -1.5;
   const max = 0;
   const plotW = width - left - right;
@@ -1214,7 +1235,7 @@ function BeefChart() {
       showLegend={false}
       marks={[
         { index: 0, label: "$0.34", dy: -10 },
-        { index: 70, label: "$0.43", dy: 16 },
+        { index: 70, label: "$0.43", dx: 12, dy: -16, anchor: "middle", leader: true },
         { index: gap.length - 1, label: "$2.74", dy: -10 },
       ]}
       series={[{ name: "Ground beef minus chicken breast", data: gap }]}
@@ -1618,6 +1639,7 @@ function renderChart(id: string, compact = false) {
       <HBars
         max={40}
         suffix="%"
+        compact={compact}
         rows={[
           { label: "Trusts & estates units", value: 35, display: "+35%", hi: true },
           { label: "Gross merchandise value", value: 23, display: "+23%", hi: false },
@@ -1640,16 +1662,19 @@ function renderChart(id: string, compact = false) {
         suffix="T"
         labelIndexes={labelIndexes}
         endLabels
-        endPad={156}
+        stackEndLabels={compact}
+        endPad={compact ? 112 : 156}
         showLegend={false}
+        width={compact ? 380 : 640}
+        height={compact ? 280 : 280}
         formatEnd={(name, value) => `${name} $${value.toFixed(2)}T`}
         series={DATA.durables.map((s) => ({ name: s.name, data: s.values }))}
       />
     );
   }
   if (id === "glp1") return <Glp1Chart />;
-  if (id === "grocery") return <GroceryChart />;
-  if (id === "impulse") return <ImpulseChart />;
+  if (id === "grocery") return <GroceryChart compact={compact} />;
+  if (id === "impulse") return <ImpulseChart compact={compact} />;
   if (id === "beef") return <BeefChart />;
   if (id === "frozen") {
     return (
@@ -1816,7 +1841,7 @@ function Glp1Chart() {
   );
 }
 
-function ChartBlock({ id }: { id: string }) {
+function ChartBlock({ id, compact = false }: { id: string; compact?: boolean }) {
   const theme = useHostTheme();
   if (id === "smash") {
     return (
@@ -1862,7 +1887,7 @@ function ChartBlock({ id }: { id: string }) {
       <Text size="small" tone="secondary">
         {meta.axes}
       </Text>
-      {renderChart(id)}
+      {renderChart(id, compact)}
       <Text size="small" tone="tertiary">
         {meta.source}
       </Text>
