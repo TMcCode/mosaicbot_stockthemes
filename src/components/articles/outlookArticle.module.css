@@ -123,10 +123,46 @@
   border-radius: 12px;
 }
 
+.heroTitle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .hero h1 {
   margin: 0;
+  min-width: 0;
   font-size: 34px;
   line-height: 1.15;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--card-surface) 88%, transparent);
+}
+
+.download svg {
+  width: 16px;
+  height: 16px;
+}
+
+.download:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media print {
+  .download {
+    display: none;
+  }
 }
 
 .section {
@@ -195,57 +231,35 @@
   color: var(--accent);
 }
 
-.cards {
-  display: grid;
-  gap: 8px;
-}
-
-.themeCard {
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 12px;
-  background: color-mix(in srgb, var(--card-surface) 90%, transparent);
-}
-
-.themeHead {
+.themeRows {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: baseline;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 650;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.themeHead span {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.themeHead span[data-short="true"] {
-  color: #fc6b83;
-}
-
-.themeCard p {
-  margin: 0 0 8px;
+.themeRow {
+  margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.themeCard a,
-.comingSoon {
+.themeRow a,
+.themeRow strong {
   color: var(--accent);
-  font-size: 13px;
+  font-weight: 650;
+}
+
+.themeRow strong {
+  color: var(--text-primary);
+}
+
+.themeRow .shortChip {
+  margin-left: 6px;
 }
 
 .comingSoon {
   color: var(--text-muted);
-}
-
-.themeCard[data-ready="false"] {
-  border-style: dashed;
 }
 
 .pairCharts {
@@ -290,8 +304,11 @@
     height: 52px;
   }
 
-  .pairCharts,
-  .cards {
+  .pairCharts {
     grid-template-columns: 1fr !important;
+  }
+
+  .hero h1 {
+    font-size: 28px;
   }
 }

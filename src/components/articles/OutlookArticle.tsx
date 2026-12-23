@@ -43,7 +43,7 @@ const SECTION_GROUPS: { parent: string; children: string[] }[] = [
     parent: "The Unintended Consequences of Yesterday’s Purchases",
     children: [
       "Too Many Boats on the Danube?",
-      "Somebody Has to Sell All Those Tesla’s",
+      "Somebody Has to Sell All These Teslas",
       "America’s Four-Legged Baby Boomers",
     ],
   },
@@ -302,25 +302,20 @@ function ThemeCards({ title }: { title: string }) {
   const slots = sectionThemes(title);
   if (!slots.length) return null;
   return (
-    <div className={styles.cards} style={{ gridTemplateColumns: slots.length > 1 ? `repeat(${slots.length}, minmax(0, 1fr))` : "1fr" }}>
-      {slots.map((theme) => {
-        const shortTheme = isShortTheme(theme.name);
-        const ready = themeReady(theme);
-        return (
-          <div key={theme.name} className={styles.themeCard} data-ready={ready ? "true" : "false"}>
-            <div className={styles.themeHead}>
-              <span>{theme.name}</span>
-              <span data-short={shortTheme ? "true" : "false"}>{shortTheme ? "Short theme" : "Theme"}</span>
-            </div>
-            <p>{theme.blurb}</p>
-            {ready ? (
-              <Link href={`/themes/${theme.slug}`}>Open theme page</Link>
-            ) : (
-              <span className={styles.comingSoon}>Coming soon</span>
-            )}
-          </div>
-        );
-      })}
+    <div className={styles.themeRows}>
+      {slots.map((theme) => (
+        <p key={theme.name} className={styles.themeRow}>
+          {themeReady(theme) ? (
+            <Link href={`/themes/${theme.slug}`}>{theme.name}</Link>
+          ) : (
+            <strong>{theme.name}</strong>
+          )}
+          {isShortTheme(theme.name) ? <span className={styles.shortChip}>Short</span> : null}
+          {" — "}
+          {theme.blurb}
+          {themeReady(theme) ? null : <span className={styles.comingSoon}> Coming soon.</span>}
+        </p>
+      ))}
     </div>
   );
 }
@@ -456,11 +451,27 @@ export function OutlookArticle() {
           <img
             className={styles.heroImage}
             src={catalog.articles[0].image}
-            alt="2027 Outlook: Who Gets the Next Dollar"
+            alt="15 Themes for 2027"
             width={1024}
             height={535}
           />
-          <h1>2027 Outlook: Who Gets the Next Dollar</h1>
+          <div className={styles.heroTitle}>
+            <h1>15 Themes for 2027</h1>
+            <a
+              className={styles.download}
+              href="/articles/2027-outlook.pdf"
+              download="15 Themes for 2027.pdf"
+              aria-label="Download PDF"
+              title="Download PDF"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M8 1.5a.75.75 0 0 1 .75.75v6.19l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 1.06-1.06l2.22 2.22V2.25A.75.75 0 0 1 8 1.5ZM2.5 11a.75.75 0 0 1 .75.75v1.5h9.5v-1.5a.75.75 0 0 1 1.5 0v2.25a.75.75 0 0 1-.75.75h-11a.75.75 0 0 1-.75-.75V11.75A.75.75 0 0 1 2.5 11Z"
+                />
+              </svg>
+            </a>
+          </div>
         </header>
         {topLevel.map((section) => (
           <ArticleSection
