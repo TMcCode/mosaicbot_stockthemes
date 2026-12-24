@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
     "Heading into 2027, lower-income spending is recovering. The open question is whether that brings back deferred purchases or locks in the cheaper habits that replaced them.",
   path: "/articles/2027-outlook",
   image: {
-    path: "/articles/2027-outlook.jpg",
+    path: "/articles/2027-outlook.jpg?v=tradeoff",
     width: 1024,
     height: 535,
     alt: "The Great American Trade-Off: 15 Consumer Themes for 2027",
