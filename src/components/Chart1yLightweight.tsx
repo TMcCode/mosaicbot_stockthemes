@@ -979,11 +979,25 @@ export function Chart1yLightweight({
     setAggregation("weighted");
     if (!showPeriodControls || !medianEntityKind || !medianEntitySlug) return;
     let cancelled = false;
-    void fetchChartMedianSidecar(medianEntityKind, medianEntitySlug).then((sidecar) => {
-      if (!cancelled) setMedianSidecar(sidecar);
-    });
+    let idleId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    // Idle so the Median file does not compete with the Weighted chart's first load.
+    const run = () => {
+      void fetchChartMedianSidecar(medianEntityKind, medianEntitySlug).then((sidecar) => {
+        if (!cancelled) setMedianSidecar(sidecar);
+      });
+    };
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      timeoutId = setTimeout(run, 400);
+    }
     return () => {
       cancelled = true;
+      if (idleId != null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId != null) clearTimeout(timeoutId);
     };
   }, [showPeriodControls, medianEntityKind, medianEntitySlug]);
 

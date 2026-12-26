@@ -128,15 +128,28 @@ export function useCompareMedianAvailable(): boolean {
   useEffect(() => {
     if (!base) return;
     let cancelled = false;
-    void fetchCompareMedianBundle(base, "groups")
-      .then((parsed) => {
-        if (!cancelled) setAvailable(Boolean(parsed));
-      })
-      .catch(() => {
-        /* toggle stays hidden */
-      });
+    let idleId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const run = () => {
+      void fetchCompareMedianBundle(base, "groups")
+        .then((parsed) => {
+          if (!cancelled) setAvailable(Boolean(parsed));
+        })
+        .catch(() => {
+          /* toggle stays hidden */
+        });
+    };
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(run, { timeout: 2500 });
+    } else {
+      timeoutId = setTimeout(run, 400);
+    }
     return () => {
       cancelled = true;
+      if (idleId != null && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId != null) clearTimeout(timeoutId);
     };
   }, [base]);
   return available;
