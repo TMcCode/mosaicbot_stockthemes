@@ -45,6 +45,13 @@ import {
   type OverlayStandardPeriod,
 } from "@/lib/chartPeriodControls";
 import { fetchChartSidecar, type OverlayEntityKind } from "@/lib/chartSidecar";
+import {
+  fetchChartMedianSidecar,
+  medianWindowKeys,
+  medianWindowPerformance,
+  type ChartAggregation,
+} from "@/lib/medianChart";
+import type { ChartMedianSidecarV0 } from "@/types/chart_median.v0";
 import { fetchSpyBenchmarkPerformance } from "@/lib/fetchSpyBenchmark";
 import { OVERLAY_STANDARD_PERIODS, rebaseIndexedValuesTo100 } from "@/lib/sliceIndexedChart";
 import { applyShortThemePerformanceDisplay } from "@/lib/shortThemeChart";
@@ -120,7 +127,9 @@ function chartDataCanvasKey(
   if (activeView === "performance") {
     const p = chart1y.performance;
     const pl = p?.dates?.length ?? 0;
-    const pTail = pl ? `${p!.dates![0]}\0${p!.dates![pl - 1]}\0${pl}` : "";
+    const pTail = pl
+      ? `${p!.dates![0]}\0${p!.dates![pl - 1]}\0${pl}\0${p!.aggregation ?? ""}\0${p!.values?.[pl - 1] ?? ""}`
+      : "";
     return `perf\x1f${period}\x1f${pTail}\x1f${bTail}`;
   }
   const comp = chart1y.composition_indexed;
@@ -133,6 +142,22 @@ function chartDataCanvasKey(
       })
       .join("\x1e") ?? "";
   return `comp\x1f${period}\x1f${rows}\x1f${bTail}`;
+}
+
+function detailChartFootnote(
+  activeView: "performance" | "composition",
+  isMedian: boolean,
+  kind: OverlayEntityKind | undefined,
+): string | null {
+  if (activeView !== "performance") return null;
+  if (isMedian) {
+    return kind === "group"
+      ? "Median return of the names across this group's themes since the start of the window."
+      : "Median return of theme constituents since the start of the window.";
+  }
+  return kind === "group"
+    ? "Equal-weight average of the themes in this group."
+    : "Exposure-weighted average of theme constituents.";
 }
 
 function escapeHtml(s: string): string {
@@ -944,6 +969,26 @@ export function Chart1yLightweight({
   // Always prefer Performance. CDN theme pages mount with an empty chart first
   // (serverChart stripped); initializing from hasPerf stuck guests on Composition.
   const [view, setView] = useState<"performance" | "composition">("performance");
+  const [aggregation, setAggregation] = useState<ChartAggregation>("weighted");
+  const [medianSidecar, setMedianSidecar] = useState<ChartMedianSidecarV0 | null>(null);
+
+  const medianEntityKind = sidecarEntity?.kind;
+  const medianEntitySlug = sidecarEntity?.slug;
+  useEffect(() => {
+    setMedianSidecar(null);
+    setAggregation("weighted");
+    if (!showPeriodControls || !medianEntityKind || !medianEntitySlug) return;
+    let cancelled = false;
+    void fetchChartMedianSidecar(medianEntityKind, medianEntitySlug).then((sidecar) => {
+      if (!cancelled) setMedianSidecar(sidecar);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showPeriodControls, medianEntityKind, medianEntitySlug]);
+
+  const medianKeys = useMemo(() => medianWindowKeys(medianSidecar), [medianSidecar]);
+  const hasMedian = medianKeys.size > 0;
 
   const chart1ySorted = useMemo(() => {
     if (!chart1y) return chart1y;
@@ -1016,6 +1061,7 @@ export function Chart1yLightweight({
         : hasComp
           ? "composition"
           : "performance";
+  const isMedian = activeView === "performance" && aggregation === "median" && hasMedian;
 
   const customAnchorIso = isStandardPeriod(period)
     ? undefined
@@ -1286,6 +1332,9 @@ export function Chart1yLightweight({
   );
 
   const supportedPeriods = useMemo(() => {
+    if (isMedian) {
+      return new Set(OVERLAY_STANDARD_PERIODS.filter((p) => medianKeys.has(p)));
+    }
     const supported = computeOverlaySupportedPeriods(referenceLastIso, performancesForSupport);
     // Theme/group detail can lazy-load the 5Y chart sidecar — keep 2Y/5Y clickable so the
     // fetch can start. Without this, buttons stay disabled until history arrives and clicks
@@ -1295,9 +1344,12 @@ export function Chart1yLightweight({
       supported.add("5Y");
     }
     return supported;
-  }, [referenceLastIso, performancesForSupport, showPeriodControls, sidecarEntity]);
+  }, [isMedian, medianKeys, referenceLastIso, performancesForSupport, showPeriodControls, sidecarEntity]);
 
   const supportedCustomPeriodKeys = useMemo(() => {
+    if (isMedian) {
+      return new Set(customPeriods.map((c) => c.key).filter((k) => medianKeys.has(k)));
+    }
     const supported =
       showPeriodControls
         ? computeOverlaySupportedCustomPeriodKeys(
@@ -1309,10 +1361,14 @@ export function Chart1yLightweight({
       for (const c of customPeriods) supported.add(c.key);
     }
     return supported;
-  }, [showPeriodControls, performancesForSupport, customPeriods, sidecarEntity]);
+  }, [isMedian, medianKeys, showPeriodControls, performancesForSupport, customPeriods, sidecarEntity]);
 
   useEffect(() => {
     if (!showPeriodControls) return;
+    if (isMedian) {
+      if (!medianKeys.has(String(period))) setPeriod(medianKeys.has("1Y") ? "1Y" : [...medianKeys][0]);
+      return;
+    }
     // Keep the user's selection while the extended sidecar is in flight. Snapping
     // back to 1Y here made 2Y/5Y clicks look like no-ops on slow networks.
     if (needsExtendedHistory) return;
@@ -1327,6 +1383,8 @@ export function Chart1yLightweight({
     }
   }, [
     showPeriodControls,
+    isMedian,
+    medianKeys,
     period,
     supportedPeriods,
     supportedCustomPeriodKeys,
@@ -1336,13 +1394,25 @@ export function Chart1yLightweight({
 
   const chart1yForCanvas = useMemo(() => {
     if (!showPeriodControls || !chart1yWithHistory) return chart1yWithHistory;
-    return sliceThemeChart1yForPeriod(
+    const sliced = sliceThemeChart1yForPeriod(
       chart1yWithHistory,
       period,
       customAnchorIso,
       referenceLastIso,
     );
-  }, [showPeriodControls, chart1yWithHistory, period, customAnchorIso, referenceLastIso]);
+    if (!isMedian) return sliced;
+    // Median windows are precomputed per period (each name's return since the window start).
+    const median = medianWindowPerformance(medianSidecar, String(period));
+    return median ? { ...sliced, performance: median } : sliced;
+  }, [
+    showPeriodControls,
+    chart1yWithHistory,
+    period,
+    customAnchorIso,
+    referenceLastIso,
+    isMedian,
+    medianSidecar,
+  ]);
 
   const benchmarkForCanvas = useMemo(() => {
     const merged = mergeExtendedChartPerformance(benchmarkPerformance, extendedBenchmark);
@@ -1428,17 +1498,14 @@ export function Chart1yLightweight({
       const chrome = chartThemeColors(uiTheme);
       const themeLabel = performanceTitle?.trim() || "Theme";
       const titleAccent =
-        activeView === "composition" ? themeLabel : `${themeLabel} Index`;
+        activeView === "composition"
+          ? themeLabel
+          : `${themeLabel} ${isMedian ? "Median" : "Index"}`;
       const titleRest =
         activeView === "composition"
           ? `Constituents Over ${periodWindowLabel}`
           : `vs. S&P 500 Index Over ${periodWindowLabel}`;
-      const footnote =
-        activeView === "performance"
-          ? sidecarEntity?.kind === "group"
-            ? "Equal-weight average of the themes in this group."
-            : "Exposure-weighted average of theme constituents."
-          : null;
+      const footnote = detailChartFootnote(activeView, isMedian, sidecarEntity?.kind);
 
       let legendItems: ChartExportLegendItem[] | undefined;
       if (activeView === "composition") {
@@ -1473,7 +1540,7 @@ export function Chart1yLightweight({
         filename: chartExportFilename({
           slug: sidecarEntity?.slug || themeLabel,
           period: String(period),
-          view: activeView,
+          view: isMedian ? "median" : activeView,
         }),
       });
     } finally {
@@ -1484,6 +1551,7 @@ export function Chart1yLightweight({
     uiTheme,
     performanceTitle,
     activeView,
+    isMedian,
     periodWindowLabel,
     sidecarEntity?.kind,
     sidecarEntity?.slug,
@@ -1498,12 +1566,51 @@ export function Chart1yLightweight({
     return null;
   }
   const themeLabel = performanceTitle?.trim() || "Theme";
-  const performanceFootnote =
-    activeView === "performance"
-      ? sidecarEntity?.kind === "group"
-        ? "Equal-weight average of the themes in this group."
-        : "Exposure-weighted average of theme constituents."
-      : null;
+  const performanceFootnote = detailChartFootnote(activeView, isMedian, sidecarEntity?.kind);
+  const indexLabel = isMedian ? "Median" : "Index";
+
+  const showViewToggle = hasPerf && (hasComp || hasMedian);
+  const selectedToggle = activeView === "composition" ? "composition" : isMedian ? "median" : "weighted";
+  const renderViewToggle = (className: string) => (
+    <div className={className} role="group" aria-label="Chart type">
+      <button
+        type="button"
+        className={selectedToggle === "weighted" ? styles.active : undefined}
+        onClick={() =>
+          startTransition(() => {
+            setView("performance");
+            setAggregation("weighted");
+          })
+        }
+      >
+        {hasMedian ? "Weighted" : "Performance"}
+      </button>
+      {hasMedian ? (
+        <button
+          type="button"
+          className={selectedToggle === "median" ? styles.active : undefined}
+          title="Median of each name's return since the start of the window"
+          onClick={() =>
+            startTransition(() => {
+              setView("performance");
+              setAggregation("median");
+            })
+          }
+        >
+          Median
+        </button>
+      ) : null}
+      {hasComp ? (
+        <button
+          type="button"
+          className={selectedToggle === "composition" ? styles.active : undefined}
+          onClick={() => startTransition(() => setView("composition"))}
+        >
+          Composition
+        </button>
+      ) : null}
+    </div>
+  );
 
   const compositionSeries =
     activeView === "composition" && hasComp
@@ -1646,7 +1753,7 @@ export function Chart1yLightweight({
           performanceFootnote={performanceFootnote}
           legend={isPhone ? renderCompositionLegend(true) : null}
           header={
-            <div className={styles.toolbar}>
+            <div className={`${styles.toolbar} ${styles.detailToolbar}`}>
               <span className={styles.toolbarLabel}>
                 {activeView === "composition" ? (
                   <>
@@ -1657,57 +1764,19 @@ export function Chart1yLightweight({
                   </>
                 ) : (
                   <>
-                    <span className={styles.themeTitleAccent}>{themeLabel} Index</span>
+                    <span className={styles.themeTitleAccent}>
+                      {themeLabel} {indexLabel}
+                    </span>
                     <span className={styles.benchmarkTitle}>
                       vs. S&P 500 Index Over {periodWindowLabel}
                     </span>
                   </>
                 )}
               </span>
-              {hasPerf && hasComp ? (
-                <div
-                  className={`${styles.toggle} ${styles.viewToggleDesktop}`}
-                  role="group"
-                  aria-label="Chart type"
-                >
-                  <button
-                    type="button"
-                    className={activeView === "performance" ? styles.active : undefined}
-                    onClick={() => startTransition(() => setView("performance"))}
-                  >
-                    Performance
-                  </button>
-                  <button
-                    type="button"
-                    className={activeView === "composition" ? styles.active : undefined}
-                    onClick={() => startTransition(() => setView("composition"))}
-                  >
-                    Composition
-                  </button>
-                </div>
-              ) : null}
+              {showViewToggle ? renderViewToggle(`${styles.toggle} ${styles.viewToggleDesktop}`) : null}
             </div>
           }
-          viewToggle={
-            hasPerf && hasComp ? (
-              <div className={styles.toggle} role="group" aria-label="Chart type">
-                <button
-                  type="button"
-                  className={activeView === "performance" ? styles.active : undefined}
-                  onClick={() => startTransition(() => setView("performance"))}
-                >
-                  Performance
-                </button>
-                <button
-                  type="button"
-                  className={activeView === "composition" ? styles.active : undefined}
-                  onClick={() => startTransition(() => setView("composition"))}
-                >
-                  Composition
-                </button>
-              </div>
-            ) : null
-          }
+          viewToggle={showViewToggle ? renderViewToggle(styles.toggle) : null}
           periodControls={
             periodToolbar ? <div className={styles.periodBar}>{periodToolbar}</div> : null
           }

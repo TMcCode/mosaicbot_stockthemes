@@ -12,7 +12,13 @@ import { useOptionalSupabaseAuth } from "@/components/SupabaseAuthProvider";
 import { useWatchlist } from "@/components/WatchlistProvider";
 import { useLiveCompareBundles } from "@/hooks/useLiveCompareBundles";
 import { useSessionVisibleColumns } from "@/hooks/useSessionVisibleColumns";
-import { useLazyCompareGroups } from "@/hooks/useCompareReturnsData";
+import {
+  prefetchCompareMedianBundle,
+  useCompareMedianAvailable,
+  useCompareMedianBundle,
+  useLazyCompareGroups,
+} from "@/hooks/useCompareReturnsData";
+import { withMedianCompareReturns } from "@/lib/compareMedian";
 import { useTopPicksSlugs } from "@/hooks/useTopPicksSlugs";
 import {
   COMPARE_SUMMARY_DEFAULT_METRIC,
@@ -60,6 +66,7 @@ type Row = {
 };
 
 type ViewMode = "themes" | "groups";
+type CompareAggregation = "weighted" | "median";
 
 type Props = {
   eyebrow: string;
@@ -104,28 +111,44 @@ export function ComparePageClient({
     loading: groupsLoading,
     failed: groupsFailed,
   } = useLazyCompareGroups(urlViewResolved && viewMode === "groups");
+  const [aggregation, setAggregation] = useState<CompareAggregation>("weighted");
+  const medianAvailable = useCompareMedianAvailable();
+  const showMedian = aggregation === "median" && medianAvailable;
+  const { bundle: medianBundle } = useCompareMedianBundle(
+    viewMode,
+    urlViewResolved && showMedian,
+  );
+  const activeMedianBundle = showMedian ? medianBundle : null;
   const rowsWithLiveCompare = useMemo(
-    () => mergeComparePageRows(rows, liveCompareBundle?.rows ?? []),
-    [rows, liveCompareBundle?.rows],
+    () =>
+      withMedianCompareReturns(
+        mergeComparePageRows(rows, liveCompareBundle?.rows ?? []),
+        viewMode === "themes" ? activeMedianBundle : null,
+      ),
+    [rows, liveCompareBundle?.rows, viewMode, activeMedianBundle],
   );
   const groupRows = useMemo<Row[]>(
     () =>
-      (groupBundle?.rows ?? []).map((row) => ({
-        slug: String(row.slug || "").trim(),
-        name: String(row.name || "").trim(),
-        spySector: normalizeCompareSpySector(row.spy_sector),
-        themeCount: row.theme_count ?? null,
-        compareReturns: row.compare_returns ?? null,
-      })),
-    [groupBundle?.rows],
+      withMedianCompareReturns(
+        (groupBundle?.rows ?? []).map((row) => ({
+          slug: String(row.slug || "").trim(),
+          name: String(row.name || "").trim(),
+          spySector: normalizeCompareSpySector(row.spy_sector),
+          themeCount: row.theme_count ?? null,
+          compareReturns: row.compare_returns ?? null,
+        })),
+        viewMode === "groups" ? activeMedianBundle : null,
+      ),
+    [groupBundle?.rows, viewMode, activeMedianBundle],
   );
   const fullColumns = useMemo(() => {
     // Must use compare order (not trending) — trending strips LstRpt / SinceLstRpt / 3M.
     const activeRows = viewMode === "groups" ? groupRows : rowsWithLiveCompare;
-    const bundleCols =
+    const weightedCols =
       viewMode === "groups"
         ? (groupBundle?.columns ?? liveCompareBundle?.columns ?? columns)
         : (liveCompareBundle?.columns ?? columns);
+    const bundleCols = activeMedianBundle?.columns?.length ? activeMedianBundle.columns : weightedCols;
     return resolveCompareColumnOrder(
       activeRows.map((row) => ({
         compare_returns: row.compareReturns ?? undefined,
@@ -138,6 +161,7 @@ export function ComparePageClient({
     rowsWithLiveCompare,
     groupBundle?.columns,
     liveCompareBundle?.columns,
+    activeMedianBundle?.columns,
     columns,
   ]);
   const sessionColumns = useSessionVisibleColumns(fullColumns);
@@ -192,6 +216,7 @@ export function ComparePageClient({
     const applyUrlParams = () => {
       const sp = new URLSearchParams(window.location.search);
       setViewMode(sp.get("view") === "groups" ? "groups" : "themes");
+      setAggregation(sp.get("agg") === "median" ? "median" : "weighted");
       setMyWatchlistOnly(truthy(sp.get("my")));
       setTopPicksOnly(truthy(sp.get("picks")));
       const sort = String(sp.get("sort") || "").trim();
@@ -212,6 +237,14 @@ export function ComparePageClient({
     const url = new URL(window.location.href);
     if (next === "groups") url.searchParams.set("view", "groups");
     else url.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const selectAggregation = (next: CompareAggregation) => {
+    setAggregation(next);
+    const url = new URL(window.location.href);
+    if (next === "median") url.searchParams.set("agg", "median");
+    else url.searchParams.delete("agg");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
@@ -359,6 +392,34 @@ export function ComparePageClient({
                 Groups
               </button>
             </div>
+            {medianAvailable ? (
+              <div
+                className={styles.viewToggle}
+                role="group"
+                aria-label="Weighted or median returns"
+              >
+                <button
+                  type="button"
+                  className={!showMedian ? styles.viewToggleActive : undefined}
+                  aria-pressed={!showMedian}
+                  onClick={() => selectAggregation("weighted")}
+                >
+                  Weighted
+                </button>
+                <button
+                  type="button"
+                  className={showMedian ? styles.viewToggleActive : undefined}
+                  aria-pressed={showMedian}
+                  title="Median of each name's return over the column's window"
+                  onPointerEnter={() => prefetchCompareMedianBundle(viewMode)}
+                  onFocus={() => prefetchCompareMedianBundle(viewMode)}
+                  onTouchStart={() => prefetchCompareMedianBundle(viewMode)}
+                  onClick={() => selectAggregation("median")}
+                >
+                  Median
+                </button>
+              </div>
+            ) : null}
           </div>
           <div className={pageStyles.compareHeroFilters}>
             {sectorOptions.length > 0 ? (

@@ -71,6 +71,49 @@
   margin-left: auto;
 }
 
+/* Title wraps inside its own box so the view toggle never drops to a second row. */
+.detailToolbar {
+  flex-wrap: nowrap;
+}
+
+.detailToolbar .toolbarLabel {
+  flex: 1 1 auto;
+}
+
+/* One line on desktop so swapping Index / Median / Constituents never changes the header height. */
+@media (min-width: 641px) {
+  .detailToolbar {
+    align-items: center;
+    padding-top: 8px;
+  }
+
+  /* Toggle is taller than the title line; negative margins center it on the title, not the row. */
+  .detailToolbar .viewToggleDesktop {
+    margin-block: -4px;
+  }
+
+  .detailToolbar .toolbarLabel {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .detailToolbar .themeTitleAccent,
+  .detailToolbar .benchmarkTitle {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detailToolbar .themeTitleAccent {
+    flex: 0 1 auto;
+  }
+
+  .detailToolbar .benchmarkTitle {
+    flex: 0 1000 auto;
+  }
+}
+
 .viewToggleBar {
   display: none;
 }

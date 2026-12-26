@@ -68,7 +68,7 @@
 
 .metaRow {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px 14px;
   width: 100%;

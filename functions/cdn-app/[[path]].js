@@ -18,6 +18,7 @@ const PROTECTED_SUFFIXES = [
   ".quality_risk.v0.json",
   ".composition.v0.json",
   ".chart.v0.json",
+  ".median.v0.json",
   ".correlation_bundle.v0.json",
   ".stock_correlations.v0.json",
   ".theme_neighbors.v0.json",

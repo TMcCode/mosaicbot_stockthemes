@@ -133,6 +133,12 @@
   gap: 12px;
 }
 
+/* No home stats rail on /compare — the summary panel is its own grid column. */
+.heroGrid .heroMain.heroMainCompare {
+  padding-right: 0;
+  min-height: 0;
+}
+
 /* Theme returns (/compare): keep the blurb compact so the table stays above the fold. */
 .heroMainCompare .introLead {
   font-size: 14px;

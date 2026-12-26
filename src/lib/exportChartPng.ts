@@ -34,7 +34,7 @@ function slugifyFilenamePart(raw: string): string {
 export function chartExportFilename(opts: {
   slug: string;
   period: string;
-  view: "performance" | "composition";
+  view: "performance" | "median" | "composition";
 }): string {
   const slug = slugifyFilenamePart(opts.slug) || "chart";
   const period = slugifyFilenamePart(opts.period) || "1y";
