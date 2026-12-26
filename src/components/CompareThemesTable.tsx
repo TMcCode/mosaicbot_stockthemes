@@ -170,26 +170,24 @@ export function CompareThemesTable({
     // After scroll-loading hundreds of rows, re-sorting remounts ~N×cols heat cells.
     // Collapse back to the first window + defer the React commit so the click stays snappy.
     scrollWrapRef.current?.scrollTo({ top: 0 });
+    const idx = sorts.findIndex((s) => s.key === key);
+    const nextDir = idx >= 0 && sorts[idx].dir === "desc" ? "asc" : "desc";
+    let next: SortState[];
+    if (!shiftKey) {
+      next = [{ key, dir: nextDir }];
+    } else if (idx >= 0) {
+      next = [...sorts];
+      next[idx] = { key, dir: nextDir };
+    } else {
+      next = [...sorts, { key, dir: nextDir }];
+    }
     startTransition(() => {
       setRenderLimit(ROWS_INITIAL);
-      setSorts((prev) => {
-        const idx = prev.findIndex((s) => s.key === key);
-        const nextDir = idx >= 0 && prev[idx].dir === "desc" ? "asc" : "desc";
-        let next: SortState[];
-        if (!shiftKey) {
-          next = [{ key, dir: nextDir }];
-        } else if (idx >= 0) {
-          const copy = [...prev];
-          copy[idx] = { key, dir: nextDir };
-          next = copy;
-        } else {
-          next = [...prev, { key, dir: nextDir }];
-        }
-        // Summary follows primary sort only — notify parent without a mount effect.
-        const primary = next[0]?.key;
-        if (primary) onPrimarySortKeyChange?.(primary);
-        return next;
-      });
+      setSorts(next);
+      // Summary follows primary sort only. Notify from the handler: a parent setState inside
+      // a state updater runs during this table's render and React rejects it.
+      const primary = next[0]?.key;
+      if (primary) onPrimarySortKeyChange?.(primary);
     });
   };
 
