@@ -61,6 +61,3 @@ next-env.d.ts
 # Local agent/build caches (do not publish)
 .cache/
 __pycache__/
-
-# Local tear-sheet preview symlink (tear-sheets/README.md)
-/public/tear-sheets
