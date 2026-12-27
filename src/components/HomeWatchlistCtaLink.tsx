@@ -9,11 +9,11 @@ export function HomeWatchlistCtaLink() {
 
   if (!configured) {
     return (
-      <Link href="/radar?tab=watchlist">Create Your Own Themes Watchlist</Link>
+      <Link href="/account#watchlist">Create Your Own Themes Watchlist</Link>
     );
   }
 
-  const href = user ? "/radar?tab=watchlist" : "/sign-in?next=%2Fradar%3Ftab%3Dwatchlist";
+  const href = user ? "/account#watchlist" : "/sign-in?next=%2Faccount";
 
   return (
     <Link href={href} aria-busy={loading || undefined}>

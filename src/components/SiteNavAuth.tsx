@@ -44,7 +44,7 @@ export function SiteNavAuth({ variant = "inline" }: Props) {
         {user ? (
           <>
             <PrefetchIntentLink
-              href="/radar?tab=watchlist"
+              href="/my"
               className={styles.menuItem}
               role="menuitem"
             >
@@ -66,7 +66,7 @@ export function SiteNavAuth({ variant = "inline" }: Props) {
   if (user) {
     return (
       <span className={styles.authNav}>
-        <PrefetchIntentLink href="/radar?tab=watchlist">Watchlist</PrefetchIntentLink>
+        <PrefetchIntentLink href="/my">Watchlist</PrefetchIntentLink>
         <span className={styles.sep} aria-hidden="true">
           ·
         </span>

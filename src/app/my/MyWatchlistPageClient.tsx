@@ -7,6 +7,7 @@ import styles from "@/app/page.module.css";
 import { PageSurface } from "@/components/PageSurface";
 
 import { MyWatchlistPerformance } from "@/components/MyWatchlistPerformance";
+import myStyles from "@/components/MyWatchlistPerformance.module.css";
 import { useSupabaseAuth } from "@/components/SupabaseAuthProvider";
 import type { MyWatchlistCompareData } from "@/lib/prepareMyWatchlistCompareData";
 import { capturePostHog } from "@/lib/posthogClient";
@@ -59,9 +60,9 @@ export function MyWatchlistPageClient({ compareData }: Props) {
           <div className={styles.intro}>
             <p className={styles.eyebrow}>My watchlist</p>
             <h1>Sign in required</h1>
-            <p className={styles.introCopy}>Sign in to save themes and track performance here.</p>
+            <p className={styles.introCopy}>Sign in to save themes and tickers and track performance here.</p>
             <p className={styles.introCopy}>
-              <Link href="/sign-in?next=%2Fradar%3Ftab%3Dwatchlist">Sign in</Link>
+              <Link href="/sign-in?next=%2Fmy">Sign in</Link>
               {" · "}
               <Link href="/themes">Browse themes</Link>
             </p>
@@ -78,12 +79,14 @@ export function MyWatchlistPageClient({ compareData }: Props) {
       <main className={styles.main}>
         <div className={styles.intro}>
           <p className={styles.eyebrow}>My watchlist</p>
-          <h1>Performance</h1>
-          <p className={styles.introCopy}>
-            Add or remove themes and pick home cards on{" "}
-            <Link href="/radar?tab=watchlist">Narrative Radar → Watchlist</Link>.
-          </p>
-          <MyWatchlistPerformance email={email} compareData={compareData} />
+          <h1>Watchlist Performance</h1>
+          <div className={myStyles.pageBody}>
+            <p className={styles.introCopy}>
+              Track returns and news for your saved themes and tickers. Pick home cards on{" "}
+              <Link href="/account#watchlist">your account</Link>.
+            </p>
+            <MyWatchlistPerformance email={email} compareData={compareData} />
+          </div>
         </div>
       </main>
     </PageSurface>

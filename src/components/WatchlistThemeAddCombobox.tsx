@@ -6,24 +6,34 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useWatchlist } from "@/components/WatchlistProvider";
 import { HELLO_EMAIL } from "@/lib/contactEmails";
 import { normalizeWatchlistKey } from "@/lib/watchlist/api";
+import { WATCHLIST_TICKERS_UI_ENABLED } from "@/lib/watchlist/features";
 import {
   WATCHLIST_THEME_LIMIT,
+  WATCHLIST_TICKER_LIMIT,
   watchlistFullHintBody,
   watchlistFullPlaceholder,
   watchlistLimitInterestMailto,
 } from "@/lib/watchlist/limitsCopy";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
-import { collectSiteSearchThemeHits } from "@/lib/siteSearchHits";
+import { collectSiteSearchHits, themesFromSiteSearchHits } from "@/lib/siteSearchHits";
 import { useSiteSearchEngine } from "@/lib/useSiteSearchEngine";
-import type { SearchIndexThemeRowV0 } from "@/types/search_index.v0";
+import type { SearchIndexThemeRowV0, SearchIndexTickerRowV0 } from "@/types/search_index.v0";
 
 import styles from "./WatchlistThemeAddCombobox.module.css";
+
+const THEME_LIMIT_SHOWN = 10;
+const TICKER_LIMIT_SHOWN = 5;
+
+type Candidate =
+  | { kind: "theme"; key: string; row: SearchIndexThemeRowV0 }
+  | { kind: "ticker"; key: string; row: SearchIndexTickerRowV0 };
 
 type Props = {
   /** Inside /my add card — no extra label or footer line. */
   embedded?: boolean;
 };
 
+/** Search box that adds themes or tickers (search-index hits) to the watchlist. */
 export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
   const listId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -35,11 +45,14 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [addMessage, setAddMessage] = useState<string | null>(null);
-  const [addingSlug, setAddingSlug] = useState<string | null>(null);
+  const [addingKey, setAddingKey] = useState<string | null>(null);
 
-  const themeCount = watchlist?.themeCount ?? 0;
-  const atLimit = themeCount >= WATCHLIST_THEME_LIMIT;
-  const savedSlugs = watchlist?.themeKeys ?? new Set<string>();
+  const themeFull = (watchlist?.themeCount ?? 0) >= WATCHLIST_THEME_LIMIT;
+  const tickerFull =
+    !WATCHLIST_TICKERS_UI_ENABLED || (watchlist?.tickerCount ?? 0) >= WATCHLIST_TICKER_LIMIT;
+  const atLimit = themeFull && tickerFull;
+  const savedSlugs = watchlist?.themeKeys;
+  const savedTickers = watchlist?.tickerKeys;
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -49,15 +62,34 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
     return () => window.clearTimeout(t);
   }, [query]);
 
-  const candidates = useMemo(() => {
+  const candidates = useMemo<Candidate[]>(() => {
     if (!engine || !debounced.trim()) return [];
-    return collectSiteSearchThemeHits(engine.index, debounced, 12).filter(
-      (t) => !savedSlugs.has(normalizeWatchlistKey("theme", t.slug)),
-    );
-  }, [engine, debounced, savedSlugs]);
+    const hits = collectSiteSearchHits(engine.index, debounced);
+    const themes: Candidate[] = themeFull
+      ? []
+      : themesFromSiteSearchHits(engine.index, hits, THEME_LIMIT_SHOWN + 4)
+          .filter((t) => !savedSlugs?.has(normalizeWatchlistKey("theme", t.slug)))
+          .slice(0, THEME_LIMIT_SHOWN)
+          .map((row) => ({ kind: "theme", key: `theme:${row.slug}`, row }));
+    if (tickerFull) return themes;
 
-  const showPanel =
-    open && !atLimit && Boolean(debounced.trim() || loadBusy || loadError);
+    const tickers: Candidate[] = hits
+      .flatMap((h) => (h.kind === "ticker" ? [h.ref] : []))
+      .filter((t) => !savedTickers?.has(normalizeWatchlistKey("ticker", t.ticker)))
+      .slice(0, TICKER_LIMIT_SHOWN)
+      .map((row) => ({ kind: "ticker", key: `ticker:${row.ticker}`, row }));
+    const q = debounced.trim().toLowerCase();
+    const isStrong = (c: Candidate) =>
+      c.kind === "ticker" &&
+      (c.row.ticker.toLowerCase() === q || (c.row.name ?? "").toLowerCase().startsWith(q));
+    return [
+      ...tickers.filter(isStrong),
+      ...themes,
+      ...tickers.filter((c) => !isStrong(c)),
+    ];
+  }, [engine, debounced, savedSlugs, savedTickers, themeFull, tickerFull]);
+
+  const showPanel = open && !atLimit && Boolean(debounced.trim() || loadBusy || loadError);
 
   useEffect(() => {
     if (!open) return;
@@ -70,23 +102,28 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
-  const addTheme = useCallback(
-    async (theme: SearchIndexThemeRowV0) => {
-      if (!watchlist || atLimit) return;
+  const addCandidate = useCallback(
+    async (c: Candidate) => {
+      if (!watchlist) return;
       setAddMessage(null);
-      setAddingSlug(theme.slug);
-      const result = await watchlist.toggle("theme", theme.slug);
-      setAddingSlug(null);
+      setAddingKey(c.key);
+      const result =
+        c.kind === "theme"
+          ? await watchlist.toggle("theme", c.row.slug)
+          : await watchlist.toggle("ticker", c.row.ticker);
+      setAddingKey(null);
       if (result.ok) {
         setQuery("");
         setDebounced("");
         setOpen(false);
         setAddMessage(null);
       } else {
-        setAddMessage(result.message ?? "Could not add theme.");
+        setAddMessage(
+          result.message ?? (c.kind === "theme" ? "Could not add theme." : "Could not add ticker."),
+        );
       }
     },
-    [watchlist, atLimit],
+    [watchlist],
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -104,7 +141,7 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
     }
     if (e.key === "Enter" && candidates[active]) {
       e.preventDefault();
-      void addTheme(candidates[active]);
+      void addCandidate(candidates[active]);
       return;
     }
     if (e.key === "Escape") {
@@ -116,17 +153,15 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
     <div className={embedded ? styles.wrapEmbedded : styles.wrap} ref={wrapRef}>
       {!embedded ? (
         <label className={styles.label} htmlFor={`${listId}-input`}>
-          Add theme
+          Add theme or ticker
         </label>
       ) : null}
       <input
         id={`${listId}-input`}
         type="search"
         className={styles.input}
-        aria-label="Add theme to watchlist"
-        placeholder={
-          atLimit ? watchlistFullPlaceholder() : "Search theme, ticker, or company…"
-        }
+        aria-label="Add theme or ticker to watchlist"
+        placeholder={atLimit ? watchlistFullPlaceholder() : "Search theme, ticker, or company…"}
         value={query}
         disabled={atLimit || !watchlist?.ready}
         autoComplete="off"
@@ -146,7 +181,7 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
         }}
         onKeyDown={onKeyDown}
       />
-      {atLimit ? (
+      {themeFull ? (
         <p className={styles.inlineHint}>
           {watchlistFullHintBody()} Free plan is {WATCHLIST_THEME_LIMIT} themes; paid tiers aren&apos;t
           available yet.{" "}
@@ -159,30 +194,46 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
         </p>
       ) : null}
       {showPanel ? (
-        <div id={listId} className={styles.panel} role="listbox" aria-label="Themes to add">
+        <div
+          id={listId}
+          className={styles.panel}
+          role="listbox"
+          aria-label="Themes and tickers to add"
+        >
           {loadBusy && !engine ? (
-            <p className={styles.panelMeta}>Loading themes…</p>
+            <p className={styles.panelMeta}>Loading search…</p>
           ) : loadError ? (
             <p className={styles.panelMeta}>{loadError}</p>
           ) : candidates.length === 0 ? (
-            <p className={styles.panelMeta}>No matching themes.</p>
+            <p className={styles.panelMeta}>No matching themes or tickers.</p>
           ) : (
             <ul className={styles.list}>
-              {candidates.map((t, i) => (
-                <li key={t.slug} role="presentation">
+              {candidates.map((c, i) => (
+                <li key={c.key} role="presentation">
                   <button
                     type="button"
                     role="option"
                     aria-selected={i === active}
                     className={i === active ? styles.optionActive : styles.option}
-                    disabled={addingSlug === t.slug}
+                    disabled={addingKey === c.key}
                     onMouseEnter={() => setActive(i)}
-                    onClick={() => void addTheme(t)}
+                    onClick={() => void addCandidate(c)}
                   >
-                    <span className={styles.optionName}>{themeDisplayLabel(t.name)}</span>
-                    {t.group_name ? (
-                      <span className={styles.optionMeta}>{t.group_name}</span>
-                    ) : null}
+                    <span className={styles.optionName}>
+                      {c.kind === "theme" ? themeDisplayLabel(c.row.name) : c.row.ticker}
+                    </span>
+                    <span className={styles.optionMeta}>
+                      <span className={styles.optionKind}>
+                        {c.kind === "theme" ? "Theme" : "Ticker"}
+                      </span>
+                      {c.kind === "theme"
+                        ? c.row.group_name
+                          ? ` · ${c.row.group_name}`
+                          : ""
+                        : c.row.name
+                          ? ` · ${c.row.name}`
+                          : ""}
+                    </span>
                   </button>
                 </li>
               ))}

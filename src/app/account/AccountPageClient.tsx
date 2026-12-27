@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import styles from "@/app/page.module.css";
 import { PageSurface } from "@/components/PageSurface";
 
+import accountStyles from "@/app/account/AccountPage.module.css";
 import { AccountSignedInView } from "@/app/account/AccountSignedInView";
 import { WatchlistLimitInterestNote } from "@/components/WatchlistLimitInterestNote";
 import { useSupabaseAuth } from "@/components/SupabaseAuthProvider";
@@ -72,11 +73,11 @@ export function AccountPageClient() {
     return (
       <PageSurface>
         <main className={styles.main}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Account</p>
-            <h1>Not available</h1>
-            <p className={styles.introCopy}>Sign-in is not configured on this deployment.</p>
-            <Link href="/" className={styles.introCopy}>
+          <div className={accountStyles.page}>
+            <p className={accountStyles.eyebrow}>Account</p>
+            <h1 className={accountStyles.title}>Not available</h1>
+            <p className={accountStyles.lead}>Sign-in is not configured on this deployment.</p>
+            <Link href="/" className={accountStyles.lead}>
               ← Home
             </Link>
           </div>
@@ -89,7 +90,7 @@ export function AccountPageClient() {
     return (
       <PageSurface>
         <main className={styles.main}>
-          <p className={styles.introCopy}>Loading…</p>
+          <p className={accountStyles.lead}>Loading…</p>
         </main>
       </PageSurface>
     );
@@ -99,11 +100,11 @@ export function AccountPageClient() {
     return (
       <PageSurface>
         <main className={styles.main}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Account</p>
-            <h1>Sign in required</h1>
-            <p className={styles.introCopy}>Sign in to manage your stockthemes.ai account.</p>
-            <p className={styles.introCopy}>
+          <div className={accountStyles.page}>
+            <p className={accountStyles.eyebrow}>Account</p>
+            <h1 className={accountStyles.title}>Sign in required</h1>
+            <p className={accountStyles.lead}>Sign in to manage your stockthemes.ai account.</p>
+            <p className={accountStyles.lead}>
               <Link href="/sign-in?next=%2Faccount">Sign in</Link>
               {" · "}
               <Link href="/">Home</Link>
@@ -125,14 +126,14 @@ export function AccountPageClient() {
   return (
     <PageSurface>
       <main className={styles.main}>
-        <div className={styles.intro}>
-          <p className={styles.eyebrow}>Account</p>
-          <h1>Your account</h1>
-          <p className={styles.introCopy}>
-            Free stockthemes.ai account — theme watchlist and home cards on{" "}
-            <Link href="/radar?tab=watchlist">Watchlist</Link>.
+        <div className={accountStyles.page}>
+          <p className={accountStyles.eyebrow}>Account</p>
+          <h1 className={accountStyles.title}>Your account</h1>
+          <p className={accountStyles.lead}>
+            Free stockthemes.ai account — a watchlist of themes and tickers, plus home cards on{" "}
+            <Link href="/radar?tab=watchlist">Narrative Radar</Link>.
           </p>
-          <WatchlistLimitInterestNote includePlanLine className={styles.introCopy} />
+          <WatchlistLimitInterestNote includePlanLine className={accountStyles.lead} />
 
           <AccountSignedInView
             user={user}
@@ -146,7 +147,7 @@ export function AccountPageClient() {
             onDeleteAccount={() => void onDeleteAccount()}
           />
 
-          <p className={styles.introCopy} style={{ marginTop: 24 }}>
+          <p className={accountStyles.footerLinks}>
             <Link href="/privacy">Privacy</Link>
             {" · "}
             <Link href="/">Home</Link>

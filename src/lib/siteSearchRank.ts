@@ -478,7 +478,15 @@ export function collectSiteSearchThemeHits(
   query: string,
   limit = 12,
 ): SearchIndexThemeRowV0[] {
-  const hits = collectSiteSearchHits(index, query);
+  return themesFromSiteSearchHits(index, collectSiteSearchHits(index, query), limit);
+}
+
+/** Theme expansion used by {@link collectSiteSearchThemeHits}, for callers that already ranked. */
+export function themesFromSiteSearchHits(
+  index: SearchIndexV0,
+  hits: readonly SiteSearchHit[],
+  limit = 12,
+): SearchIndexThemeRowV0[] {
   if (!hits.length || limit <= 0) return [];
 
   const themesBySlug = new Map(index.themes.map((t) => [t.slug, t]));

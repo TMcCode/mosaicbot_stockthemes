@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ConstituentLogo } from "@/components/ConstituentLogo";
-import { RadarWatchlistPanel } from "@/components/RadarWatchlistPanel";
 import { useSupabaseAuth } from "@/components/SupabaseAuthProvider";
 import { WatchlistStar } from "@/components/WatchlistStar";
 import { useWatchlist } from "@/components/WatchlistProvider";
@@ -1031,10 +1030,7 @@ export function HomeNarrativeRadar({
                 <p className={styles.watchlistCtaCopy}>
                   Watchlist is available with a free account.
                 </p>
-                <Link
-                  href="/sign-in?next=%2Fradar%3Ftab%3Dwatchlist"
-                  className={styles.watchlistCtaBtn}
-                >
+                <Link href="/sign-in?next=%2Faccount" className={styles.watchlistCtaBtn}>
                   Sign in free
                 </Link>
               </div>
@@ -1043,13 +1039,34 @@ export function HomeNarrativeRadar({
                 {watchlist?.ready && watchlist.themeCount > 0
                   ? "No home cards selected yet — "
                   : "No watchlist themes yet — "}
-                <Link href="/radar?tab=watchlist" className={styles.signInLink}>
-                  manage on Narrative Radar
+                <Link href="/account#watchlist" className={styles.signInLink}>
+                  manage on your account
                 </Link>
               </div>
             )
           ) : null}
-          {previewLimit <= 0 ? <RadarWatchlistPanel /> : null}
+          {previewLimit <= 0 ? (
+            authConfigured && !showAuthedUi ? (
+              <div className={styles.watchlistCta} aria-label="Sign in to save watchlist themes">
+                <p className={styles.watchlistCtaTitle}>Sign in to save themes</p>
+                <p className={styles.watchlistCtaCopy}>
+                  Watchlist is available with a free account.
+                </p>
+                <Link href="/sign-in?next=%2Faccount" className={styles.watchlistCtaBtn}>
+                  Sign in free
+                </Link>
+              </div>
+            ) : (
+              <div className={styles.empty}>
+                {radarCards.length === 0 ? "No watchlist themes yet. " : null}
+                Add or remove themes and choose home cards on{" "}
+                <Link href="/account#watchlist" className={styles.signInLink}>
+                  your account
+                </Link>
+                .
+              </div>
+            )
+          ) : null}
         </div>
       ) : tab === "news" && !newsEffective && !newsFetchDone ? (
         <div className={styles.empty}>Loading news…</div>

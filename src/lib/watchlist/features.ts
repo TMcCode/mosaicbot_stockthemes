@@ -1,8 +1,8 @@
 /**
- * Ticker watchlist UI (search ☆, `/my` ticker tab).
+ * Ticker watchlist UI (search ☆, `/my` Tickers tab).
  *
- * Public `/stocks/[ticker]` is live (see `docs/STOCK_PAGES_IMPLEMENTATION_PLAN.md`).
- * Keep this false until `compare_tickers.v0.json` ships from ETL and `/my` ticker tab is wired.
- * Schema + API already accept `item_type=ticker`.
+ * `/my` ticker returns load each saved ticker's Tier B
+ * `stocks/<TICKER>.price_returns.v0.json` via `/cdn-app` (≤20 per user), so no
+ * site-wide `compare_tickers.v0.json` bundle is required.
  */
-export const WATCHLIST_TICKERS_UI_ENABLED = false;
+export const WATCHLIST_TICKERS_UI_ENABLED = true;

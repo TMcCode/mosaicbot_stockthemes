@@ -1,0 +1,103 @@
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filterLabel {
+  font-size: 11px;
+  color: var(--text-muted, #7a8886);
+}
+
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 4px 8px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-primary, #e8eaed);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filterButton:hover {
+  border-color: rgba(38, 252, 214, 0.35);
+}
+
+.caret {
+  font-size: 9px;
+  color: var(--text-muted, #7a8886);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  max-width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.14));
+  border-radius: 8px;
+  background: #0d1113;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.menuGroup {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.08));
+}
+
+.menuItems {
+  padding-left: 18px;
+}
+
+.option,
+.optionStrong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-secondary, #9aa8a6);
+  cursor: pointer;
+  user-select: none;
+}
+
+.optionStrong {
+  font-weight: 600;
+  color: var(--text-primary, #e8eaed);
+}
+
+.option span,
+.optionStrong span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option input,
+.optionStrong input {
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent, #26fcd6);
+}
+
+:global(.st-theme[data-theme="light"]) .filterButton,
+:global(.st-theme[data-theme="light"]) .menu {
+  background: #fff;
+}
+
+:global(.st-theme[data-theme="light"]) .menu {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}

@@ -10,6 +10,7 @@ import { buildSignInHref } from "@/lib/authRedirect";
 
 import {
   WATCHLIST_THEME_LIMIT,
+  WATCHLIST_TICKER_LIMIT,
   watchlistFullErrorMessage,
 } from "@/lib/watchlist/limitsCopy";
 import type { WatchlistItemType } from "@/lib/watchlist/types";
@@ -54,13 +55,15 @@ export function WatchlistStar({
   const onToggle = useCallback(async () => {
     if (!watchlist || busy) return;
     setMessage(null);
-    if (
-      !saved &&
-      itemType === "theme" &&
-      watchlist.themeCount >= WATCHLIST_THEME_LIMIT
-    ) {
-      setMessage(watchlistFullErrorMessage("themes"));
-      return;
+    if (!saved) {
+      const full =
+        itemType === "theme"
+          ? watchlist.themeCount >= WATCHLIST_THEME_LIMIT
+          : watchlist.tickerCount >= WATCHLIST_TICKER_LIMIT;
+      if (full) {
+        setMessage(watchlistFullErrorMessage(itemType === "theme" ? "themes" : "tickers"));
+        return;
+      }
     }
     setBusy(true);
     try {

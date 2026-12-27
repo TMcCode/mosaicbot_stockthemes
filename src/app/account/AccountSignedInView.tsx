@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import type { User } from "@supabase/supabase-js";
 
 import { AccountSubmissions } from "@/app/account/AccountSubmissions";
+import { AccountWatchlist } from "@/app/account/AccountWatchlist";
 import accountStyles from "@/app/account/AccountPage.module.css";
 
 import { capturePostHog } from "@/lib/posthogClient";
@@ -61,9 +62,6 @@ export function AccountSignedInView({
           ) : null}
 
           <div className={accountStyles.actions}>
-            <Link href="/radar?tab=watchlist" className={accountStyles.btn}>
-              Watchlist
-            </Link>
             <button
               type="button"
               className={`${accountStyles.btn} ${accountStyles.btnPrimary}`}
@@ -94,23 +92,26 @@ export function AccountSignedInView({
           {error ? <p className={accountStyles.messageErr}>{error}</p> : null}
         </div>
 
-        <div className={accountStyles.card}>
-          <h2 className={accountStyles.cardTitle}>Suggest a group or theme</h2>
-          <p className={accountStyles.cardLead}>
-            Propose a new group, add a theme to an existing group, or suggest edits to a published
-            theme (remove tickers or change weights). Submissions are reviewed by the stockthemes
-            team.
-          </p>
-          <ul className={accountStyles.cardList}>
-            <li>New group: name, ≥2 themes, 20–300 word rationale</li>
-            <li>Existing group: pick group, theme name, ≥6 tickers, 20–300 word reasoning</li>
-            <li>Edit theme: pick theme, tickers to remove and/or weight changes, 20–300 word reasoning</li>
-          </ul>
-          <Link href="/account/suggest" className={`${accountStyles.btn} ${accountStyles.btnPrimary}`}>
-            Open suggestion form
-          </Link>
-        </div>
+        <AccountWatchlist />
       </div>
+
+      <section className={accountStyles.suggestSection} aria-labelledby="account-suggest-heading">
+        <h2 id="account-suggest-heading" className={accountStyles.cardTitle}>
+          Suggest a group or theme
+        </h2>
+        <p className={accountStyles.cardLead}>
+          Propose a new group, add a theme to an existing group, or suggest edits to a published
+          theme (remove tickers or change weights). Submissions are reviewed by the stockthemes team.
+        </p>
+        <ul className={accountStyles.cardList}>
+          <li>New group: name, ≥2 themes, 20–300 word rationale</li>
+          <li>Existing group: pick group, theme name, ≥6 tickers, 20–300 word reasoning</li>
+          <li>Edit theme: pick theme, tickers to remove and/or weight changes, 20–300 word reasoning</li>
+        </ul>
+        <Link href="/account/suggest" className={`${accountStyles.btn} ${accountStyles.btnPrimary}`}>
+          Open suggestion form
+        </Link>
+      </section>
 
       <AccountSubmissions userId={user.id} />
     </>

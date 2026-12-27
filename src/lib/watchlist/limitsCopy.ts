@@ -3,6 +3,9 @@ import { HELLO_EMAIL, mailtoHref } from "@/lib/contactEmails";
 /** Matches Supabase trigger in supabase/migrations/001_watchlist.sql */
 export const WATCHLIST_THEME_LIMIT = 20;
 
+/** Same trigger caps tickers separately from themes. */
+export const WATCHLIST_TICKER_LIMIT = 20;
+
 /** Matches profiles.home_radar_theme_slugs cap + home Narrative Radar preview. */
 export const HOME_RADAR_HOME_CARD_LIMIT = 6;
 
@@ -14,13 +17,17 @@ export function watchlistLimitInterestMailto(): string {
 }
 
 /** Proactive plan line (sign-in, account). */
-export const WATCHLIST_FREE_PLAN_LINE = `Free plan: up to ${WATCHLIST_THEME_LIMIT} themes. Paid tiers aren't available yet.`;
+export const WATCHLIST_FREE_PLAN_LINE = `Free plan: up to ${WATCHLIST_THEME_LIMIT} themes and ${WATCHLIST_TICKER_LIMIT} tickers. Paid tiers aren't available yet.`;
 
 /** Plain-text interest nudge (toasts / string-only errors). */
 export const WATCHLIST_LIMIT_INTEREST_PLAIN = `Email ${HELLO_EMAIL} if you need a higher limit.`;
 
 export function watchlistCountLabel(themeCount: number): string {
   return `${themeCount} of ${WATCHLIST_THEME_LIMIT} themes saved`;
+}
+
+export function watchlistTickerCountLabel(tickerCount: number): string {
+  return `${tickerCount} of ${WATCHLIST_TICKER_LIMIT} tickers saved`;
 }
 
 export function homeRadarPinCountLabel(pinCount: number): string {
@@ -37,7 +44,8 @@ export function watchlistFullHintBody(): string {
 }
 
 export function watchlistFullErrorMessage(kind: "themes" | "tickers" = "themes"): string {
-  return `Watchlist full (${WATCHLIST_THEME_LIMIT} ${kind} max). Remove one from your watchlist first. ${WATCHLIST_LIMIT_INTEREST_PLAIN}`;
+  const limit = kind === "tickers" ? WATCHLIST_TICKER_LIMIT : WATCHLIST_THEME_LIMIT;
+  return `Watchlist full (${limit} ${kind} max). Remove one from your watchlist first. ${WATCHLIST_LIMIT_INTEREST_PLAIN}`;
 }
 
 export function homeRadarPinsFullMessage(): string {

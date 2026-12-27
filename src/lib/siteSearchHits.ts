@@ -11,6 +11,7 @@ export {
   collectSiteSearchHits,
   collectSiteSearchThemeHits,
   isTickerishQuery,
+  themesFromSiteSearchHits,
 } from "@/lib/siteSearchRank";
 
 export function parseSiteSearchIndex(raw: string): SearchIndexV0 {

@@ -7,20 +7,26 @@ import styles from "@/app/page.module.css";
 import tableStyles from "@/components/CompareThemesTable.module.css";
 import localStyles from "@/components/MyWatchlistPerformance.module.css";
 
+import {
+  MyWatchlistFilter,
+  watchlistFilterThemeKey,
+  watchlistFilterTickerKey,
+} from "@/components/MyWatchlistFilter";
+import { MyWatchlistNews } from "@/components/MyWatchlistNews";
 import { WatchlistThemeAddCombobox } from "@/components/WatchlistThemeAddCombobox";
 import { WatchlistLimitInterestNote } from "@/components/WatchlistLimitInterestNote";
 import { useWatchlist } from "@/components/WatchlistProvider";
+import { useWatchlistTickerReturns } from "@/hooks/useWatchlistTickerReturns";
 import { buildSelectedDateLookup, customDateHelpText } from "@/lib/customDateColumnHelp";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
-import type {
-  MyWatchlistCompareData,
-  MyWatchlistCompareRow,
-} from "@/lib/prepareMyWatchlistCompareData";
+import type { MyWatchlistCompareData } from "@/lib/prepareMyWatchlistCompareData";
 import { formatSiteDataPublished } from "@/lib/formatSiteDataPublished";
 import { normalizeWatchlistKey } from "@/lib/watchlist/api";
 import {
   WATCHLIST_THEME_LIMIT,
+  WATCHLIST_TICKER_LIMIT,
   watchlistCountLabel,
+  watchlistTickerCountLabel,
 } from "@/lib/watchlist/limitsCopy";
 import { trendingColumnHeader, valueForTrendingColumn } from "@/lib/trendingCompareMetrics";
 import { trendingReturnHeatStyle } from "@/lib/trendingPerfHeat";
@@ -28,11 +34,28 @@ import type { ThemeCompareReturnsV0 } from "@/types/theme.detail.v0";
 
 type SortState = { key: string; dir: "asc" | "desc" };
 
+const NAME_SORT_KEY = "Name";
+
+type TableRow = {
+  kind: "theme" | "ticker";
+  /** Normalized watchlist key (theme slug lowercase, ticker uppercase). */
+  key: string;
+  label: string;
+  href: string;
+  meta?: string;
+  compareReturns: ThemeCompareReturnsV0 | null;
+  /** Theme name for name-keyed metric fallbacks; omitted for tickers. */
+  metricName?: string;
+};
+
 function fmtPct(v?: number): string {
   if (v == null || !Number.isFinite(v)) return "—";
   const sign = v > 0 ? "+" : "";
   return `${sign}${v.toFixed(2)}%`;
 }
+
+const rowValue = (col: string, row: TableRow) =>
+  valueForTrendingColumn(col, row.compareReturns ?? undefined, {}, row.metricName);
 
 type Props = {
   email: string;
@@ -43,9 +66,10 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
   const watchlist = useWatchlist();
   const [sorts, setSorts] = useState<SortState[]>([{ key: "10D", dir: "desc" }]);
   const [removing, setRemoving] = useState<string | null>(null);
+  /** Unchecked `theme:<slug>` / `ticker:<SYM>` keys — newly saved items default to shown. */
+  const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
 
   const compareAsOf = compareData.available ? compareData.asOf : null;
-  const allRows: MyWatchlistCompareRow[] = compareData.available ? compareData.rows : [];
   const columns = compareData.available ? compareData.columns : [];
   const loadError = compareData.available ? null : compareData.message;
   const selectedDateByKey = useMemo(
@@ -56,35 +80,103 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
     [compareData],
   );
 
-  const savedThemeSlugs = useMemo(() => {
-    if (!watchlist?.ready) return new Set<string>();
-    return watchlist.themeKeys;
-  }, [watchlist]);
+  const themeRowBySlug = useMemo(
+    () =>
+      new Map(
+        (compareData.available ? compareData.rows : []).map((r) => [
+          normalizeWatchlistKey("theme", r.slug),
+          r,
+        ]),
+      ),
+    [compareData],
+  );
 
-  const watchlistRows = useMemo(() => {
-    return allRows.filter((r) => savedThemeSlugs.has(normalizeWatchlistKey("theme", r.slug)));
-  }, [allRows, savedThemeSlugs]);
+  const ready = Boolean(watchlist?.ready);
+  const themeOrder = watchlist?.themeOrder;
+  const themeSlugs = useMemo(
+    () => (ready && themeOrder ? themeOrder.filter((s) => themeRowBySlug.has(s)) : []),
+    [ready, themeOrder, themeRowBySlug],
+  );
+  const tickerKeys = watchlist?.tickerKeys;
+  const tickers = useMemo(
+    () => (ready && tickerKeys ? Array.from(tickerKeys) : []),
+    [ready, tickerKeys],
+  );
+  const { entries: tickerEntries, loading: tickersLoading } = useWatchlistTickerReturns(
+    tickers,
+    ready,
+  );
+
+  const themeName = useCallback(
+    (slug: string) => themeDisplayLabel(themeRowBySlug.get(slug)?.name || slug),
+    [themeRowBySlug],
+  );
+
+  const rows = useMemo<TableRow[]>(() => {
+    const out: TableRow[] = [];
+    for (const slug of themeSlugs) {
+      if (excluded.has(watchlistFilterThemeKey(slug))) continue;
+      const r = themeRowBySlug.get(slug);
+      if (!r) continue;
+      out.push({
+        kind: "theme",
+        key: slug,
+        label: themeDisplayLabel(r.name),
+        href: `/themes/${r.slug}`,
+        meta: r.groupName ?? undefined,
+        compareReturns: r.compareReturns ?? null,
+        metricName: r.name,
+      });
+    }
+    for (const ticker of tickers) {
+      if (excluded.has(watchlistFilterTickerKey(ticker))) continue;
+      const entry = tickerEntries.get(ticker);
+      out.push({
+        kind: "ticker",
+        key: ticker,
+        label: ticker,
+        href: `/stocks/${encodeURIComponent(ticker)}`,
+        meta:
+          entry?.status === "ok"
+            ? entry.data.name
+            : entry?.status === "error"
+              ? "Returns unavailable"
+              : undefined,
+        compareReturns: entry?.status === "ok" ? entry.data.compareReturns : null,
+      });
+    }
+    return out;
+  }, [themeSlugs, tickers, excluded, themeRowBySlug, tickerEntries]);
+
+  const tickerAsOf = useMemo(() => {
+    let latest: string | undefined;
+    for (const entry of tickerEntries.values()) {
+      if (entry.status !== "ok" || !entry.data.asOf) continue;
+      if (!latest || entry.data.asOf > latest) latest = entry.data.asOf;
+    }
+    return latest;
+  }, [tickerEntries]);
 
   const sorted = useMemo(() => {
-    const out = [...watchlistRows];
+    const out = [...rows];
     out.sort((a, b) => {
       for (const s of sorts) {
-        if (s.key === "Theme") {
-          const cmp = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+        if (s.key === NAME_SORT_KEY) {
+          const cmp = a.label.localeCompare(b.label, undefined, { sensitivity: "base" });
           if (cmp !== 0) return s.dir === "asc" ? cmp : -cmp;
           continue;
         }
-        const va = valueForTrendingColumn(s.key, a.compareReturns ?? undefined, {}, a.name);
-        const vb = valueForTrendingColumn(s.key, b.compareReturns ?? undefined, {}, b.name);
+        const va = rowValue(s.key, a);
+        const vb = rowValue(s.key, b);
         const aOk = va != null && Number.isFinite(va);
         const bOk = vb != null && Number.isFinite(vb);
         if (aOk && bOk && va !== vb) return s.dir === "asc" ? va - vb : vb - va;
         if (aOk !== bOk) return aOk ? -1 : 1;
       }
-      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      return a.label.localeCompare(b.label, undefined, { sensitivity: "base" });
     });
     return out;
-  }, [watchlistRows, sorts]);
+  }, [rows, sorts]);
 
   const onHeaderClick = (key: string, shiftKey: boolean) => {
     setSorts((prev) => {
@@ -100,12 +192,13 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
     });
   };
 
-  const onRemoveTheme = useCallback(
-    async (slug: string) => {
+  const onRemove = useCallback(
+    async (row: TableRow) => {
+      const id = `${row.kind}:${row.key}`;
       if (!watchlist || removing) return;
-      setRemoving(slug);
+      setRemoving(id);
       try {
-        await watchlist.toggle("theme", slug);
+        await watchlist.toggle(row.kind, row.key);
       } finally {
         setRemoving(null);
       }
@@ -113,35 +206,56 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
     [watchlist, removing],
   );
 
+  const savedCount = themeSlugs.length + tickers.length;
+  const atLimit =
+    ready &&
+    watchlist &&
+    (watchlist.themeCount >= WATCHLIST_THEME_LIMIT ||
+      watchlist.tickerCount >= WATCHLIST_TICKER_LIMIT);
+
   return (
     <div className={localStyles.wrap}>
       <p className={localStyles.accountLine}>Signed in as {email}</p>
 
-      <div className={localStyles.toolbar}>
-        <p className={localStyles.limits}>
-          {watchlist?.ready
-            ? watchlistCountLabel(watchlist.themeCount)
-            : `Up to ${WATCHLIST_THEME_LIMIT} themes`}
-        </p>
-      </div>
-      {watchlist?.ready && watchlist.themeCount >= WATCHLIST_THEME_LIMIT ? (
-        <WatchlistLimitInterestNote className={localStyles.limitInterest} />
-      ) : null}
-
-      <section className={localStyles.addCard} aria-label="Add theme to watchlist">
+      <section className={localStyles.addCard} aria-label="Add to watchlist">
         <h2 className={localStyles.addCardTitle}>Add to watchlist</h2>
         <WatchlistThemeAddCombobox embedded />
         <p className={localStyles.addCardHint}>
-          Search by name, or save with ☆ on <Link href="/themes">theme pages</Link> and in site search.
+          Search a theme, ticker, or company to add it — or tap ☆ on{" "}
+          <Link href="/themes">theme pages</Link> and in site search.
         </p>
       </section>
 
+      <div className={localStyles.toolbar}>
+        {ready && savedCount > 0 ? (
+          <MyWatchlistFilter
+            themeSlugs={themeSlugs}
+            tickers={tickers}
+            excluded={excluded}
+            themeName={themeName}
+            onChange={setExcluded}
+          />
+        ) : (
+          <span />
+        )}
+        <p className={localStyles.limits}>
+          {ready && watchlist
+            ? `${watchlistCountLabel(watchlist.themeCount)} · ${watchlistTickerCountLabel(watchlist.tickerCount)}`
+            : `Up to ${WATCHLIST_THEME_LIMIT} themes and ${WATCHLIST_TICKER_LIMIT} tickers`}
+        </p>
+      </div>
+      {atLimit ? <WatchlistLimitInterestNote className={localStyles.limitInterest} /> : null}
+
       {loadError ? (
         <p className={localStyles.emptyHint}>{loadError}</p>
-      ) : watchlistRows.length === 0 ? (
+      ) : savedCount === 0 ? (
         <p className={localStyles.emptyHint}>
-          No themes saved yet — use the search above or{" "}
+          Nothing saved yet — search a theme, ticker, or company above, or{" "}
           <Link href="/themes">browse themes</Link>.
+        </p>
+      ) : rows.length === 0 ? (
+        <p className={localStyles.emptyHint}>
+          Nothing selected — check a theme or ticker in the filter above.
         </p>
       ) : (
         <section className={localStyles.tableSection} aria-label="Watchlist performance">
@@ -158,9 +272,9 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
               <button
                 type="button"
                 className={`${tableStyles.head} ${tableStyles.sticky}`}
-                onClick={(e) => onHeaderClick("Theme", e.shiftKey)}
+                onClick={(e) => onHeaderClick(NAME_SORT_KEY, e.shiftKey)}
               >
-                Theme
+                Theme / Ticker
               </button>
               {columns.map((col) => {
                 const help = customDateHelpText(col, selectedDateByKey);
@@ -187,7 +301,7 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
               })}
 
               {sorted.flatMap((row) => {
-                const keyBase = row.slug;
+                const keyBase = `${row.kind}:${row.key}`;
                 const nameCell = (
                   <div
                     key={`${keyBase}-name`}
@@ -197,22 +311,25 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
                       <button
                         type="button"
                         className={localStyles.removeBtn}
-                        disabled={removing === row.slug}
-                        onClick={() => void onRemoveTheme(row.slug)}
+                        disabled={removing === keyBase}
+                        onClick={() => void onRemove(row)}
                       >
                         Remove
                       </button>
-                      <Link href={`/themes/${row.slug}`} className={tableStyles.themeName}>
-                        {themeDisplayLabel(row.name)}
+                      <Link href={row.href} className={tableStyles.themeName}>
+                        {row.label}
                       </Link>
                     </div>
-                    {row.groupName ? (
-                      <div className={tableStyles.meta}>{row.groupName}</div>
-                    ) : null}
+                    <div className={tableStyles.meta}>
+                      <span className={localStyles.kindTag}>
+                        {row.kind === "theme" ? "Theme" : "Ticker"}
+                      </span>
+                      {row.meta ? ` · ${row.meta}` : ""}
+                    </div>
                   </div>
                 );
                 const valueCells = columns.map((col) => {
-                  const v = valueForTrendingColumn(col, row.compareReturns ?? undefined, {}, row.name);
+                  const v = rowValue(col, row);
                   const heat =
                     v != null && Number.isFinite(v) ? trendingReturnHeatStyle(v) : undefined;
                   return (
@@ -225,13 +342,18 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
               })}
             </div>
           </div>
-          {compareAsOf ? (
-                <p className={localStyles.asOfLine}>
-                  Returns as of {formatSiteDataPublished(compareAsOf)} (same publish as footer).
-                </p>
+          {tickersLoading ? (
+            <p className={localStyles.asOfLine}>Loading ticker returns…</p>
+          ) : compareAsOf || tickerAsOf ? (
+            <p className={localStyles.asOfLine}>
+              Returns as of {formatSiteDataPublished(compareAsOf || tickerAsOf || "")}
+              {compareAsOf ? " (same publish as footer)" : ""}.
+            </p>
           ) : null}
         </section>
       )}
+
+      <MyWatchlistNews excluded={excluded} />
 
       <footer className={localStyles.siteFooter}>
         <nav className={localStyles.footerNav} aria-label="Watchlist page links">

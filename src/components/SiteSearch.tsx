@@ -343,7 +343,7 @@ export function SiteSearch({
                         <span className={styles.badge}>Page</span>
                         My watchlist
                       </div>
-                      <div className={styles.rowSub}>Open your saved themes</div>
+                      <div className={styles.rowSub}>Open your saved themes and tickers</div>
                     </Link>
                   </li>
                   ) : (
@@ -442,6 +442,7 @@ export function SiteSearch({
                             itemType="ticker"
                             itemKey={h.ref.ticker}
                             label={h.ref.ticker}
+                            signInNext={`/stocks/${encodeURIComponent(h.ref.ticker)}`}
                           />
                         ) : null}
                       </div>

@@ -1,8 +1,52 @@
+/* Own wrapper (not page.module `.intro`) so `.intro p { 18px }` does not override card copy. */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6e7d7b);
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #e8edec);
+}
+
+.lead {
+  margin: 0;
+  max-width: 760px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary, #9aa8a6);
+  text-wrap: pretty;
+}
+
+.footerLinks {
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary, #9aa8a6);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  margin-top: 20px;
+  gap: 14px;
+  margin-top: 12px;
+  width: 100%;
   max-width: 920px;
 }
 
@@ -10,15 +54,15 @@
   margin-top: 0;
   max-width: none;
   height: 100%;
-  padding: 18px 20px;
+  padding: 16px 18px;
   border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.1));
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
 }
 
 .row {
-  margin: 0 0 14px;
-  font-size: 14px;
+  margin: 0 0 12px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-secondary, #9aa8a6);
 }
@@ -29,23 +73,23 @@
 }
 
 .cardTitle {
-  margin: 0 0 10px;
-  font-size: 15px;
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-primary, #e8edec);
 }
 
 .cardLead {
-  margin: 0 0 14px;
-  font-size: 13px;
+  margin: 0 0 12px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-secondary, #9aa8a6);
 }
 
 .cardList {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.45;
   color: var(--text-muted, #6e7d7b);
 }
@@ -57,16 +101,16 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
-  margin-top: 18px;
+  gap: 8px 12px;
+  margin-top: 14px;
 }
 
 .btn,
 a.btn {
   display: inline-block;
-  padding: 9px 16px;
+  padding: 7px 14px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -100,21 +144,21 @@ a.btnPrimary:hover {
 }
 
 .dangerZone {
-  margin-top: 28px;
-  padding-top: 20px;
+  margin-top: 22px;
+  padding-top: 16px;
   border-top: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.1));
 }
 
 .dangerTitle {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 6px;
+  font-size: 12px;
   font-weight: 600;
   color: #f87171;
 }
 
 .dangerCopy {
-  margin: 0 0 12px;
-  font-size: 13px;
+  margin: 0 0 10px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--text-muted, #6e7d7b);
 }
@@ -131,14 +175,14 @@ a.btnPrimary:hover {
 }
 
 .messageOk {
-  margin-top: 14px;
-  font-size: 13px;
+  margin-top: 12px;
+  font-size: 12px;
   color: var(--accent, #26fcd6);
 }
 
 .messageErr {
-  margin-top: 14px;
-  font-size: 13px;
+  margin-top: 12px;
+  font-size: 12px;
   color: #f87171;
 }
 
@@ -149,12 +193,181 @@ a.btnPrimary:hover {
 }
 
 .submissionsSection {
-  margin-top: 20px;
+  margin-top: 14px;
+  width: 100%;
   max-width: 920px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.1));
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
+}
+
+.suggestSection {
+  margin-top: 14px;
+  width: 100%;
+  max-width: 920px;
+  padding: 16px 18px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.1));
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.watchlistHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.watchlistCounts {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: var(--text-muted, #6e7d7b);
+}
+
+.watchlistGroup {
+  margin-top: 6px;
+}
+
+.watchlistGroup + .watchlistGroup {
+  margin-top: 12px;
+}
+
+.watchlistLabel {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6e7d7b);
+}
+
+.watchlistAdd {
+  margin-bottom: 12px;
+}
+
+.watchlistRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.watchlistRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.06));
+}
+
+.watchlistRow:last-child {
+  border-bottom: none;
+}
+
+.watchlistPin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-muted, #6e7d7b);
+  cursor: pointer;
+  user-select: none;
+}
+
+.watchlistPin input {
+  margin: 0;
+  accent-color: var(--accent, #26fcd6);
+}
+
+.watchlistName {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary, #e8edec);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watchlistName:hover {
+  color: var(--accent, #26fcd6);
+}
+
+.watchlistRemove {
+  appearance: none;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  font-size: 10px;
+  color: var(--text-muted, #6e7d7b);
+  cursor: pointer;
+}
+
+.watchlistRemove:hover:not(:disabled) {
+  color: var(--text-primary, #e8edec);
+  text-decoration: underline;
+}
+
+.watchlistChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watchlistChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 9px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.12));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.watchlistChipLink {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-primary, #e8edec);
+  text-decoration: none;
+}
+
+.watchlistChipLink:hover {
+  color: var(--accent, #26fcd6);
+}
+
+.watchlistChipRemove {
+  appearance: none;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-muted, #6e7d7b);
+  cursor: pointer;
+}
+
+.watchlistChipRemove:hover:not(:disabled) {
+  color: var(--accent, #26fcd6);
+}
+
+.watchlistRemove:disabled,
+.watchlistChipRemove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:global(.st-theme[data-theme="light"]) .watchlistChip {
+  background: rgba(0, 0, 0, 0.02);
 }
 
 .submissionList {
@@ -169,7 +382,7 @@ a.btnPrimary:hover {
   grid-template-rows: auto auto;
   gap: 4px 12px;
   align-items: center;
-  padding: 12px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.08));
 }
 
@@ -186,20 +399,20 @@ a.btnPrimary:hover {
 }
 
 .submissionTitle {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-primary, #e8edec);
 }
 
 .submissionMeta {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted, #6e7d7b);
 }
 
 .statusBadge {
   grid-column: 2;
   grid-row: 1;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -231,7 +444,7 @@ a.btnPrimary:hover {
 
 .submissionLink {
   grid-column: 1 / -1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent, #26fcd6);
   text-decoration: none;
