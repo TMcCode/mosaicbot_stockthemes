@@ -119,6 +119,14 @@ function firstIndexOnOrAfter(dates: string[], anchorIso: string): number {
   return dates.length - 1;
 }
 
+function lastIndexOnOrBefore(dates: string[], anchorIso: string): number {
+  const anchor = isoDay(anchorIso);
+  for (let i = dates.length - 1; i >= 0; i--) {
+    if (isoDay(dates[i]) <= anchor) return i;
+  }
+  return -1;
+}
+
 /** Calendar anchor for the period, relative to the series (or shared) last trading day. */
 export function periodAnchorIso(
   lastIso: string,
@@ -145,6 +153,12 @@ function startIndexForPeriod(
   if (!dates.length) return 0;
   const lastDate = referenceLastIso ? isoDay(referenceLastIso) : isoDay(dates[dates.length - 1]);
   const anchor = periodAnchorIso(lastDate, period, customAnchorIso);
+  if (customAnchorIso && !OVERLAY_STANDARD_PERIODS.includes(period as OverlayStandardPeriod)) {
+    // Event dates measure from the last close on/before the event (Compare table rule), so a
+    // weekend event keeps the first session's reaction.
+    const before = lastIndexOnOrBefore(dates, anchor);
+    if (before >= 0) return before;
+  }
   return firstIndexOnOrAfter(dates, anchor);
 }
 
