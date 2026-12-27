@@ -114,11 +114,14 @@ export function ComparePageClient({
   const [aggregation, setAggregation] = useState<CompareAggregation>("weighted");
   const medianAvailable = useCompareMedianAvailable();
   const showMedian = aggregation === "median" && medianAvailable;
-  const { bundle: medianBundle } = useCompareMedianBundle(
+  const { bundle: medianBundle, loading: medianLoading } = useCompareMedianBundle(
     viewMode,
     urlViewResolved && showMedian,
   );
   const activeMedianBundle = showMedian ? medianBundle : null;
+  // Toggle stays on Weighted until median rows are in hand, so it never labels weighted numbers.
+  const medianShown = Boolean(activeMedianBundle);
+  const medianPending = showMedian && medianLoading;
   const rowsWithLiveCompare = useMemo(
     () =>
       withMedianCompareReturns(
@@ -400,16 +403,23 @@ export function ComparePageClient({
               >
                 <button
                   type="button"
-                  className={!showMedian ? styles.viewToggleActive : undefined}
-                  aria-pressed={!showMedian}
+                  className={!medianShown ? styles.viewToggleActive : undefined}
+                  aria-pressed={!medianShown}
                   onClick={() => selectAggregation("weighted")}
                 >
                   Weighted
                 </button>
                 <button
                   type="button"
-                  className={showMedian ? styles.viewToggleActive : undefined}
-                  aria-pressed={showMedian}
+                  className={
+                    medianShown
+                      ? styles.viewToggleActive
+                      : medianPending
+                        ? styles.viewTogglePending
+                        : undefined
+                  }
+                  aria-pressed={medianShown}
+                  aria-busy={medianPending || undefined}
                   title="Median of each name's return over the column's window"
                   onPointerEnter={() => prefetchCompareMedianBundle(viewMode)}
                   onFocus={() => prefetchCompareMedianBundle(viewMode)}

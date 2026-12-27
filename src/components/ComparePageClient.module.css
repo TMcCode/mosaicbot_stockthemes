@@ -104,6 +104,11 @@
   color: var(--text-primary) !important;
 }
 
+.viewTogglePending {
+  opacity: 0.55;
+  cursor: progress;
+}
+
 @media (max-width: 640px) {
   .metaRow {
     gap: 6px 10px;
