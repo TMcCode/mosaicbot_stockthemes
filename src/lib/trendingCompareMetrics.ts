@@ -30,6 +30,7 @@ const COMPARE_COLUMN_ORDER = [
   "Premarket",
   "Postmarket",
   "1D",
+  "1W",
   "10D",
   "1M",
   "MTD",
@@ -45,6 +46,7 @@ const COMPARE_COLUMN_ORDER = [
 const STANDARD_METRIC_KEYS = new Set<string>([
   ...DEFAULT_COLUMN_ORDER,
   // Keep off homepage trending tail; /compare orders these explicitly.
+  "1W",
   "3M",
   "LstRpt %",
   "SinceLstRpt",
@@ -52,7 +54,6 @@ const STANDARD_METRIC_KEYS = new Set<string>([
 
 const COMPARE_STANDARD_KEYS = new Set<string>([
   ...COMPARE_COLUMN_ORDER,
-  "1W",
   "Premarket",
   // Motions-private — never surface as a public table column.
   "120D",
@@ -121,6 +122,7 @@ export function trendingColumnHeader(key: string): string {
     "1D": "1D %",
     Premarket: "Pre %",
     Postmarket: "Post %",
+    "1W": "1W %",
     "10D": "10D %",
     "1M": "1M %",
     SinceLstRpt: "Since LstRpt %",
@@ -142,6 +144,7 @@ export function compareColumnHeader(key: string): string {
     "1D": "1D",
     Premarket: "Pre",
     Postmarket: "Post",
+    "1W": "1W",
     "10D": "10D",
     "1M": "1M",
     SinceLstRpt: "Since LstRpt",
@@ -163,6 +166,8 @@ const COMPARE_COLUMN_TOOLTIPS: Record<string, string> = {
     "Return from today's regular-session close through the latest after-hours quote (4:30–10:00 PM ET).",
   "1D":
     "Regular-session close-to-close return. During after-hours, 1D stays frozen at today's RTH close vs prior close; Post holds the live AH move.",
+  "1W": "Total return over the last 5 trading sessions.",
+  "10D": "Total return over the last 10 trading sessions.",
   "LstRpt %":
     "On average return since each ticker's last earnings report date.",
   SinceLstRpt:

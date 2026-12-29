@@ -45,6 +45,8 @@ type Props = {
   benchmarkRows?: CompareBenchmarkRow[];
   rows: Row[];
   columns: string[];
+  /** Full catalog for `?sort=` keys, including columns hidden by default (e.g. 1W). */
+  sortColumns?: string[];
   selectedDates?: ManifestSelectedDateV0[];
   entityKind?: "theme" | "group";
   toolbarStart?: ReactNode;
@@ -81,32 +83,34 @@ export function CompareThemesTable({
   benchmarkRows = [],
   rows,
   columns,
+  sortColumns,
   selectedDates,
   entityKind = "theme",
   toolbarStart,
   initialSortKey = null,
   onPrimarySortKeyChange,
 }: Props) {
+  const sortCatalog = sortColumns?.length ? sortColumns : columns;
   const { configured, showAuthedUi } = useSupabaseAuth();
   const csvLocked = configured && !showAuthedUi;
   const signInHref = `/sign-in?next=${encodeURIComponent("/compare")}`;
   const [sorts, setSorts] = useState<SortState[]>(() => [
-    { key: resolveInitialSortKey(initialSortKey, columns), dir: "desc" },
+    { key: resolveInitialSortKey(initialSortKey, sortCatalog), dir: "desc" },
   ]);
   const appliedUrlSortRef = useRef<string | null>(
-    initialSortKey ? resolveInitialSortKey(initialSortKey, columns) : null,
+    initialSortKey ? resolveInitialSortKey(initialSortKey, sortCatalog) : null,
   );
 
   // Apply deep-link sort once columns are ready (bundle may hydrate after mount).
   useEffect(() => {
     const key = String(initialSortKey || "").trim();
     if (!key) return;
-    if (key !== "Theme" && !columns.includes(key)) return;
+    if (key !== "Theme" && !sortCatalog.includes(key)) return;
     if (appliedUrlSortRef.current === key) return;
     appliedUrlSortRef.current = key;
     setSorts([{ key, dir: "desc" }]);
     onPrimarySortKeyChange?.(key);
-  }, [initialSortKey, columns, onPrimarySortKeyChange]);
+  }, [initialSortKey, sortCatalog, onPrimarySortKeyChange]);
   const selectedDateByKey = useMemo(
     () => buildSelectedDateLookup(selectedDates),
     [selectedDates],

@@ -7,9 +7,13 @@ export type CompareColumnPrefs = {
   visible: string[];
 };
 
+/** Present in the Columns dropdown, hidden until the visitor turns them on. */
+export const COMPARE_DEFAULT_HIDDEN_COLUMNS = new Set(["1W"]);
+
 export function defaultCompareColumnPrefs(available: string[]): CompareColumnPrefs {
   const cols = available.filter(Boolean);
-  return { order: [...cols], visible: [...cols] };
+  const visible = cols.filter((k) => !COMPARE_DEFAULT_HIDDEN_COLUMNS.has(k));
+  return { order: [...cols], visible: visible.length > 0 ? visible : [...cols] };
 }
 
 /**
@@ -31,7 +35,10 @@ export function reconcileCompareColumnPrefs(
     if (!order.includes(k)) order.push(k);
   }
   let visible = prefs.visible.filter((k) => avail.has(k));
-  if (visible.length === 0) visible = [...cols];
+  if (visible.length === 0) {
+    visible = cols.filter((k) => !COMPARE_DEFAULT_HIDDEN_COLUMNS.has(k));
+    if (visible.length === 0) visible = [...cols];
+  }
   return { order, visible };
 }
 

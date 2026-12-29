@@ -32,7 +32,6 @@ type Props = {
 
 function triggerSummary(prefs: CompareColumnPrefs | null, available: string[]): string {
   if (!available.length) return "Columns";
-  if (!prefs) return "All columns";
   const reconciled = reconcileCompareColumnPrefs(available, prefs);
   if (reconciled.visible.length >= available.length) return "All columns";
   if (reconciled.visible.length === 1) {
@@ -56,7 +55,12 @@ export function CompareColumnsDropdown({ available, prefs, onChange, onReset }: 
     () => reconcileCompareColumnPrefs(available, prefs),
     [available, prefs],
   );
-  const isDefault = prefs == null;
+  const editorial = defaultCompareColumnPrefs(available);
+  const isDefault =
+    prefs == null ||
+    (reconciled.visible.length === editorial.visible.length &&
+      editorial.visible.every((k) => reconciled.visible.includes(k)) &&
+      reconciled.order.join("\0") === editorial.order.join("\0"));
 
   useEffect(() => setMounted(true), []);
 

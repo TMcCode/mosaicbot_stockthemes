@@ -26,7 +26,10 @@ import {
   resolveCompareSummaryMetricColumn,
 } from "@/lib/comparePeriodSummary";
 import {
+  COMPARE_DEFAULT_HIDDEN_COLUMNS,
+  reconcileCompareColumnPrefs,
   resolveCompareDisplayColumns,
+  toggleCompareColumnVisible,
   type CompareColumnPrefs,
 } from "@/lib/compareColumnPrefs";
 import {
@@ -183,6 +186,15 @@ export function ComparePageClient({
   const [myWatchlistOnly, setMyWatchlistOnly] = useState(false);
   const [topPicksOnly, setTopPicksOnly] = useState(false);
   const [urlSortKey, setUrlSortKey] = useState<string | null>(null);
+  useEffect(() => {
+    const key = String(urlSortKey || "").trim();
+    if (!key || !COMPARE_DEFAULT_HIDDEN_COLUMNS.has(key) || !sessionColumns.includes(key)) return;
+    setColumnPrefs((prev) => {
+      const base = reconcileCompareColumnPrefs(sessionColumns, prev);
+      if (base.visible.includes(key)) return prev;
+      return toggleCompareColumnVisible(base, key);
+    });
+  }, [urlSortKey, sessionColumns]);
   // Only fetch when Top Picks is on — never compete with compare_themes hydrate.
   const {
     themeSlugs: topPickThemeSlugs,
@@ -501,6 +513,7 @@ export function ComparePageClient({
             benchmarkRows={tableBenchmarkRows}
             rows={filtered}
             columns={visibleColumns}
+            sortColumns={sessionColumns}
             selectedDates={selectedDates}
             entityKind={viewMode === "groups" ? "group" : "theme"}
             initialSortKey={urlSortKey}

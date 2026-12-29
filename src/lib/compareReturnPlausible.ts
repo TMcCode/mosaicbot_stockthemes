@@ -1,6 +1,7 @@
 /** Hard ceilings for compare_returns.metrics (matches ETL top-movers spirit; blocks corrupt parquet tails). */
 const HARD_MAX_ABS: Record<string, number> = {
   "1D": 50,
+  "1W": 100,
   "10D": 150,
   "1M": 250,
   MTD: 200,
