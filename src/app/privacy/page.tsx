@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function PrivacyPage() {
-  const updated = "May 20, 2026";
+  const updated = "December 29, 2026";
   return (
     <PageSurface>
       <main className={styles.main}>
@@ -34,9 +34,10 @@ export default function PrivacyPage() {
               We may collect basic analytics and device/browser information when you use the site,
               such as pages viewed, timestamps, approximate location, and technical diagnostics. If
               you use newsletter forms, we collect the information you submit (for example, email
-              address). If you create an account using email magic links, authentication and saved
-              preferences (such as watchlists when offered) are processed by our account provider
-              (Supabase).
+              address). If you create an account, we store your email address and the sign-in method
+              you used (email link, Google, or GitHub). We also store the themes and tickers you save
+              to your watchlist and the themes you pin as home cards. Account data is processed by
+              our account provider (Supabase).
             </p>
 
             <h3>Advertising and cookies</h3>
@@ -51,8 +52,8 @@ export default function PrivacyPage() {
             <h3>How we use information</h3>
             <p className={styles.introCopy}>
               We use information to operate and improve the site, monitor performance, prevent abuse,
-              understand aggregate usage, and maintain core features including newsletter delivery and
-              advertising.
+              understand aggregate usage, and maintain core features including accounts, watchlists,
+              newsletter delivery, and advertising.
             </p>
 
             <h3>Financial data notice</h3>
@@ -70,14 +71,18 @@ export default function PrivacyPage() {
 
             <h3>Data retention</h3>
             <p className={styles.introCopy}>
-              We keep data only as long as reasonably necessary for operational, legal, and security
-              purposes.
+              We keep account data, including your email and watchlist, while the account exists. If
+              you delete your account, we delete that account data. We keep other data only as long
+              as reasonably necessary for operational, legal, and security purposes.
             </p>
 
             <h3>Your choices</h3>
             <p className={styles.introCopy}>
               You can manage cookies through your browser settings and opt out of personalized
-              advertising where available through Google and related opt-out controls.
+              advertising where available through Google and related opt-out controls. If you have an
+              account, you can change your watchlist on{" "}
+              <Link href="/account#watchlist">your account</Link> and delete the account from the
+              same page.
             </p>
 
             <h3>Children&apos;s privacy</h3>

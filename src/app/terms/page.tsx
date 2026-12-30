@@ -12,7 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function TermsPage() {
-  const updated = "October 25, 2026";
+  const updated = "December 29, 2026";
   return (
     <PageSurface>
       <main className={styles.main}>
@@ -58,6 +58,14 @@ export default function TermsPage() {
               The site and all content are provided &quot;as is&quot; and &quot;as available&quot;.
               We strive for accuracy but do not guarantee completeness, reliability, timeliness, or
               uninterrupted availability of content, data, or services.
+            </p>
+
+            <h3>Accounts</h3>
+            <p className={styles.introCopy}>
+              Accounts are free. An account can save a watchlist of themes and tickers and choose
+              home cards. You are responsible for the email address you use to sign in. You can
+              delete your account from your account page. A watchlist is a personal tracking list,
+              not investment advice or a recommendation.
             </p>
 
             <h3>Third-party services and links</h3>
