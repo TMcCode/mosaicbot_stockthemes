@@ -1,0 +1,275 @@
+import { Grid, H1, Link, Row, Stack, Text, useHostTheme } from "cursor/canvas";
+
+// Generated weekly by mosaicbot_stockthemes/scripts/rotation_canvas.py from the baked theme indexes.
+// Edit the template (scripts/templates/rotation.canvas.tsx.tmpl), not this file.
+
+const STOCKTHEMES_ICON = "__ICON__";
+
+// Quadrant index: 0 Emerging, 1 Established, 2 Losing Steam, 3 Persistent Weakness.
+type Quad = 0 | 1 | 2 | 3;
+type Move = {
+  n: number;
+  name: string;
+  slug: string;
+  from: Quad;
+  to: Quad;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  m1: number;
+  m3: number;
+  up: number;
+  total: number;
+};
+type RotationData = {
+  asOf: string;
+  asOfLabel: string;
+  nThemes: number;
+  title: string;
+  subtitle: string;
+  tally: { now: number; prev: number }[];
+  span: { x: [number, number]; y: [number, number] };
+  // [3M return vs SPY, 1M return vs SPY, quadrant]; outliers already pinned to span.
+  points: [number, number, Quad][];
+  moves: Move[];
+};
+
+const DATA: RotationData = __DATA__;
+
+const NAMES = ["Emerging Leadership", "Established Leadership", "Losing Steam", "Persistent Weakness"];
+
+const W = 560;
+const H = 450;
+const ML = 46;
+const MR = 10;
+const MT = 10;
+const MB = 42;
+
+function pct(v: number, digits = 1) {
+  return `${v > 0 ? "+" : v < 0 ? "\u2212" : ""}${Math.abs(v).toFixed(digits)}%`;
+}
+
+function ticks(lo: number, hi: number) {
+  const span = hi - lo;
+  const step = span > 80 ? 20 : span > 30 ? 10 : 5;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
+  return out;
+}
+
+type Palette = { quad: string[]; text: string; muted: string; faint: string; grid: string; axis: string; bg: string };
+
+function QuadrantMap({ c }: { c: Palette }) {
+  const [xlo, xhi] = DATA.span.x;
+  const [ylo, yhi] = DATA.span.y;
+  const sx = (v: number) => ML + ((v - xlo) / (xhi - xlo)) * (W - ML - MR);
+  const sy = (v: number) => MT + ((yhi - v) / (yhi - ylo)) * (H - MT - MB);
+  const zx = sx(0);
+  const zy = sy(0);
+  const right = W - MR;
+  const bottom = H - MB;
+
+  const rects: [Quad, number, number, number, number][] = [
+    [0, ML, MT, zx - ML, zy - MT],
+    [1, zx, MT, right - zx, zy - MT],
+    [2, zx, zy, right - zx, bottom - zy],
+    [3, ML, zy, zx - ML, bottom - zy],
+  ];
+  const corners: [Quad, number, number, "start" | "end"][] = [
+    [0, ML + 8, MT + 16, "start"],
+    [1, right - 8, MT + 16, "end"],
+    [2, right - 8, bottom - 9, "end"],
+    [3, ML + 8, bottom - 9, "start"],
+  ];
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img"
+      aria-label="Theme leadership map: 3-month vs 1-month return relative to the S&P 500">
+      <defs>
+        {c.quad.map((col, i) => (
+          <marker key={i} id={`rot-head-${i}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+            orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill={col} />
+          </marker>
+        ))}
+      </defs>
+
+      {rects.map(([q, x, y, w, h]) => (
+        <rect key={q} x={x} y={y} width={Math.max(w, 0)} height={Math.max(h, 0)} fill={c.quad[q]} fillOpacity={0.07} />
+      ))}
+
+      {ticks(xlo, xhi).map((v) => (
+        <g key={`x${v}`}>
+          {v !== 0 && <line x1={sx(v)} x2={sx(v)} y1={MT} y2={bottom} stroke={c.grid} strokeWidth={1} />}
+          <text x={sx(v)} y={bottom + 15} fill={c.faint} fontSize={10} textAnchor="middle">
+            {v === 0 ? "S&P" : pct(v, 0)}
+          </text>
+        </g>
+      ))}
+      {ticks(ylo, yhi).map((v) => (
+        <g key={`y${v}`}>
+          {v !== 0 && <line x1={ML} x2={right} y1={sy(v)} y2={sy(v)} stroke={c.grid} strokeWidth={1} />}
+          <text x={ML - 6} y={sy(v) + 3.5} fill={c.faint} fontSize={10} textAnchor="end">
+            {v === 0 ? "S&P" : pct(v, 0)}
+          </text>
+        </g>
+      ))}
+      <line x1={zx} x2={zx} y1={MT} y2={bottom} stroke={c.axis} strokeWidth={1} />
+      <line x1={ML} x2={right} y1={zy} y2={zy} stroke={c.axis} strokeWidth={1} />
+
+      {DATA.points.map(([x, y, q], i) => (
+        <circle key={i} cx={sx(x)} cy={sy(y)} r={1.7} fill={c.quad[q]} fillOpacity={0.4} />
+      ))}
+
+      {corners.map(([q, x, y, anchor]) => (
+        <text key={q} x={x} y={y} fill={c.quad[q]} fontSize={10} fontWeight={600} letterSpacing={0.6}
+          textAnchor={anchor}>
+          {NAMES[q].toUpperCase()}
+        </text>
+      ))}
+
+      {DATA.moves.map((m) => {
+        const ax = sx(m.x0);
+        const ay = sy(m.y0);
+        const bx = sx(m.x1);
+        const by = sy(m.y1);
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const ex = bx - ((bx - ax) / len) * 11;
+        const ey = by - ((by - ay) / len) * 11;
+        const col = c.quad[m.to];
+        return (
+          <g key={m.n}>
+            <line x1={ax} y1={ay} x2={ex} y2={ey} stroke={col} strokeWidth={2} markerEnd={`url(#rot-head-${m.to})`} />
+            <circle cx={ax} cy={ay} r={3.5} fill={c.bg} stroke={col} strokeWidth={1.5} />
+            <circle cx={bx} cy={by} r={9} fill={col} stroke={c.bg} strokeWidth={1.5} />
+            <text x={bx} y={by + 3.5} fill={c.bg} fontSize={10} fontWeight={700} textAnchor="middle">
+              {m.n}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x={(ML + right) / 2} y={H - 6} fill={c.muted} fontSize={11} textAnchor="middle">
+        3-month return vs. S&P 500
+      </text>
+      <text x={12} y={(MT + bottom) / 2} fill={c.muted} fontSize={11} textAnchor="middle"
+        transform={`rotate(-90 12 ${(MT + bottom) / 2})`}>
+        1-month return vs. S&P 500
+      </text>
+    </svg>
+  );
+}
+
+function Dot({ color, size = 8 }: { color: string; size?: number }) {
+  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: size, background: color, flexShrink: 0 }} />;
+}
+
+function Tally({ c }: { c: Palette }) {
+  const cols = "12px minmax(0, 1fr) 44px 52px 44px";
+  const num = { fontSize: 12, textAlign: "right" as const, fontVariantNumeric: "tabular-nums" as const };
+  return (
+    <Stack gap={2}>
+      <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: 10, paddingBottom: 6, borderBottom: `1px solid ${c.grid}` }}>
+        <span />
+        <Text weight="semibold">This week's tally</Text>
+        <span style={{ ...num, fontSize: 11, color: c.faint }}>Now</span>
+        <span style={{ ...num, fontSize: 11, color: c.faint }}>Last wk</span>
+        <span style={{ ...num, fontSize: 11, color: c.faint }}>Chg</span>
+      </div>
+      {DATA.tally.map((t, q) => {
+        const d = t.now - t.prev;
+        return (
+          <div key={q} style={{ display: "grid", gridTemplateColumns: cols, columnGap: 10, alignItems: "center", padding: "5px 0" }}>
+            <Dot color={c.quad[q]} />
+            <span style={{ fontSize: 13, color: c.text }}>{NAMES[q]}</span>
+            <span style={{ ...num, color: c.text, fontWeight: 600 }}>{t.now.toLocaleString()}</span>
+            <span style={{ ...num, color: c.muted }}>{t.prev.toLocaleString()}</span>
+            <span style={{ ...num, color: d ? c.text : c.muted }}>{d > 0 ? `+${d}` : d < 0 ? `\u2212${-d}` : "0"}</span>
+          </div>
+        );
+      })}
+    </Stack>
+  );
+}
+
+function Moves({ c }: { c: Palette }) {
+  return (
+    <Stack gap={12}>
+      <div style={{ paddingBottom: 6, borderBottom: `1px solid ${c.grid}` }}>
+        <Text weight="semibold">Notable moves</Text>
+      </div>
+      {DATA.moves.map((m) => (
+        <div key={m.n} style={{ display: "grid", gridTemplateColumns: "20px minmax(0, 1fr)", columnGap: 10 }}>
+          <span style={{ width: 20, height: 20, borderRadius: 20, background: c.quad[m.to], color: c.bg, fontSize: 11,
+            fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {m.n}
+          </span>
+          <Stack gap={3}>
+            <Link href={`https://stockthemes.ai/themes/${m.slug}`} style={{ fontSize: 13, fontWeight: 600 }}>
+              {m.name}
+            </Link>
+            <Row gap={6} align="center">
+              <Dot color={c.quad[m.from]} size={7} />
+              <span style={{ fontSize: 11, color: c.faint }}>to</span>
+              <Dot color={c.quad[m.to]} size={7} />
+              <span style={{ fontSize: 12, color: c.muted }}>
+                {NAMES[m.from]} to {NAMES[m.to]}
+              </span>
+            </Row>
+            <span style={{ fontSize: 12, color: c.muted, fontVariantNumeric: "tabular-nums" }}>
+              1M {pct(m.m1)} · 3M {pct(m.m3)} · {m.up} of {m.total} names up over 1M
+            </span>
+          </Stack>
+        </div>
+      ))}
+    </Stack>
+  );
+}
+
+export default function TheRotation() {
+  const theme = useHostTheme();
+  const p = theme.chart.palette;
+  const c: Palette = {
+    quad: [p.green, p.blue, p.brightOrange, p.darkAmber],
+    text: theme.text.primary,
+    muted: theme.text.secondary,
+    faint: theme.text.tertiary,
+    grid: theme.stroke.tertiary,
+    axis: theme.stroke.primary,
+    bg: theme.bg.editor,
+  };
+  return (
+    <Stack gap={16} style={{ padding: 20, maxWidth: 960, background: theme.bg.editor }}>
+      <Row gap={10} align="center">
+        <img src={STOCKTHEMES_ICON} alt="stockthemes.ai" width={38} height={25} />
+        <Text weight="semibold" style={{ color: theme.text.primary }}>
+          stockthemes.ai
+        </Text>
+      </Row>
+
+      <Stack gap={6}>
+        <Text tone="tertiary" size="small" weight="semibold">
+          THE ROTATION · WEEK ENDING {DATA.asOfLabel.toUpperCase()}
+        </Text>
+        <H1>{DATA.title}</H1>
+        <Text tone="secondary">{DATA.subtitle}</Text>
+      </Stack>
+
+      <Grid columns="minmax(0, 1.35fr) minmax(0, 1fr)" gap={24} align="start">
+        <QuadrantMap c={c} />
+        <Stack gap={24}>
+          <Tally c={c} />
+          <Moves c={c} />
+        </Stack>
+      </Grid>
+
+      <Text tone="tertiary" size="small">
+        Source: StockThemes theme indexes and SPY, through {DATA.asOfLabel}. Each dot is one of{" "}
+        {DATA.nThemes.toLocaleString()} themes: 3-month (63 trading days) and 1-month (21 trading days) return minus the
+        S&P 500 over the same dates. Strong means beating the S&P. Arrows run from each theme's position one week
+        earlier. Themes beyond the 2nd to 98th percentile are pinned to the edge. Theme names link to stockthemes.ai.
+      </Text>
+    </Stack>
+  );
+}
