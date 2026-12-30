@@ -33,7 +33,7 @@ export default async function ArticlesPage() {
 
         <HomeNewsletterPostsLive
           posts={posts}
-          maxCards={40}
+          maxNewsletterCards={40}
           showViewAll={false}
           showHeading={false}
         />

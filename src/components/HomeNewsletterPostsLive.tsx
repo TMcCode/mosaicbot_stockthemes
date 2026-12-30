@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 
 import { HomeNewsletterPosts } from "@/components/HomeNewsletterPosts";
+import { siteArticlesCatalog, type SiteArticleCatalogItem } from "@/lib/siteArticlesCatalog";
 import { stockthemesBrowserSidecarFetchBase } from "@/lib/stockthemesPublicBase";
 import type { NewsletterPostV0, NewsletterPostsV0 } from "@/types/newsletter_posts.v0";
 
 type Props = {
   posts: NewsletterPostV0[];
-  maxCards?: number;
+  maxNewsletterCards?: number;
+  siteArticles?: SiteArticleCatalogItem[];
   showViewAll?: boolean;
   showHeading?: boolean;
 };
@@ -25,7 +27,8 @@ function parsePosts(raw: unknown): NewsletterPostV0[] | null {
  */
 export function HomeNewsletterPostsLive({
   posts,
-  maxCards,
+  maxNewsletterCards,
+  siteArticles,
   showViewAll,
   showHeading,
 }: Props) {
@@ -54,9 +57,17 @@ export function HomeNewsletterPostsLive({
   return (
     <HomeNewsletterPosts
       posts={livePosts}
-      maxCards={maxCards}
+      maxNewsletterCards={maxNewsletterCards}
+      siteArticles={siteArticles}
       showViewAll={showViewAll}
       showHeading={showHeading}
     />
+  );
+}
+
+/** Home: manual catalog articles + live publisher posts. */
+export function HomeArticlesBandLive(props: Omit<Props, "siteArticles">) {
+  return (
+    <HomeNewsletterPostsLive {...props} siteArticles={siteArticlesCatalog()} />
   );
 }

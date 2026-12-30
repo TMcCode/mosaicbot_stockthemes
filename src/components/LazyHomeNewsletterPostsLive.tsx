@@ -5,20 +5,23 @@ import dynamic from "next/dynamic";
 import type { ComponentProps } from "react";
 
 type Props = ComponentProps<
-  typeof import("@/components/HomeNewsletterPostsLive").HomeNewsletterPostsLive
+  typeof import("@/components/HomeNewsletterPostsLive").HomeArticlesBandLive
 >;
 
-const HomeNewsletterPostsLiveDynamic = dynamic(
+const HomeArticlesBandLiveDynamic = dynamic(
   () =>
-    import("@/components/HomeNewsletterPostsLive").then((m) => m.HomeNewsletterPostsLive),
+    import("@/components/HomeNewsletterPostsLive").then((m) => m.HomeArticlesBandLive),
   {
     loading: () => (
-      <section aria-busy="true" aria-label="Loading newsletter" style={{ minHeight: 160 }} />
+      <section aria-busy="true" aria-label="Loading articles" style={{ minHeight: 160 }} />
     ),
   },
 );
 
-/** Code-split newsletter block off the main home client chunk. */
-export function LazyHomeNewsletterPostsLive(props: Props) {
-  return <HomeNewsletterPostsLiveDynamic {...props} />;
+/** Code-split home articles band off the main client chunk. */
+export function LazyHomeArticlesBandLive(props: Props) {
+  return <HomeArticlesBandLiveDynamic {...props} />;
 }
+
+/** @deprecated Use LazyHomeArticlesBandLive */
+export const LazyHomeNewsletterPostsLive = LazyHomeArticlesBandLive;

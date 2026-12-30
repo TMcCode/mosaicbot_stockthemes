@@ -1,10 +1,14 @@
 import Link from "next/link";
 
+import {
+  siteArticlesCatalog,
+  type SiteArticleCatalogItem,
+} from "@/lib/siteArticlesCatalog";
 import type { NewsletterPostV0 } from "@/types/newsletter_posts.v0";
 
 import styles from "./HomeNewsletterPosts.module.css";
 
-/** Newsletter strip — full archive on `/articles`. */
+/** Newsletter cards on home after any on-site articles from the catalog. */
 export const HOME_NEWSLETTER_PREVIEW_COUNT = 6;
 
 export function fmtNewsletterPostDate(iso: string | null | undefined): string {
@@ -28,31 +32,70 @@ export function newsletterSourceLabel(p: NewsletterPostV0): string {
 
 type Props = {
   posts: NewsletterPostV0[];
-  maxCards?: number;
-  /** When shown on home (if reused): View all → /articles. Archive page: hide that link. */
+  maxNewsletterCards?: number;
+  /** On-site articles from index.json — home: all; archive page: omit. */
+  siteArticles?: SiteArticleCatalogItem[];
   showViewAll?: boolean;
-  /** When false, skip the section h2 (used on `/articles` which has its own page title). */
   showHeading?: boolean;
 };
 
+function SiteArticleCard({ item }: { item: SiteArticleCatalogItem }) {
+  const img = String(item.image || "").trim();
+  const preview = (item.summary || "").trim();
+  return (
+    <li key={`site:${item.slug}`} className={styles.cardItem}>
+      <Link href={`/articles/${item.slug}`} className={styles.card}>
+        <div
+          className={`${styles.media} ${img ? "" : styles.mediaFallback}`}
+          data-source="site"
+        >
+          {img ? (
+            // eslint-disable-next-line @next/next/no-img-element -- static hero art
+            <img src={img} alt="" className={styles.thumb} loading="lazy" decoding="async" />
+          ) : (
+            <span className={styles.mediaLabel}>stockthemes.ai</span>
+          )}
+        </div>
+        <div className={styles.body}>
+          <span className={styles.meta}>
+            <span className={styles.source}>{item.byline || "stockthemes.ai"}</span>
+            {item.date ? (
+              <>
+                <span className={styles.dot} aria-hidden="true">
+                  ·
+                </span>
+                <span>{item.date}</span>
+              </>
+            ) : null}
+          </span>
+          <span className={styles.title}>{item.title}</span>
+          {preview ? <span className={styles.preview}>{preview}</span> : null}
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 export function HomeNewsletterPosts({
   posts,
-  maxCards = HOME_NEWSLETTER_PREVIEW_COUNT,
+  maxNewsletterCards = HOME_NEWSLETTER_PREVIEW_COUNT,
+  siteArticles,
   showViewAll = true,
   showHeading = true,
 }: Props) {
-  const cards = posts.slice(0, maxCards);
-  if (cards.length === 0) return null;
+  const onSite = siteArticles ?? [];
+  const newsletterCards = posts.slice(0, maxNewsletterCards);
+  if (onSite.length === 0 && newsletterCards.length === 0) return null;
 
   return (
     <section
       className={`${styles.section} ${showHeading ? "" : styles.sectionFlush}`}
-      aria-labelledby={showHeading ? "home-newsletter-posts-heading" : undefined}
-      aria-label={showHeading ? undefined : "Desk posts"}
+      aria-labelledby={showHeading ? "home-articles-heading" : undefined}
+      aria-label={showHeading ? undefined : "Articles from publishers"}
     >
       <div className={styles.header}>
         {showHeading ? (
-          <h2 id="home-newsletter-posts-heading">From the desk</h2>
+          <h2 id="home-articles-heading">Articles</h2>
         ) : (
           <span className={styles.headerSpacer} aria-hidden="true" />
         )}
@@ -91,7 +134,10 @@ export function HomeNewsletterPosts({
         </div>
       </div>
       <ul className={styles.grid}>
-        {cards.map((p) => {
+        {onSite.map((item) => (
+          <SiteArticleCard key={item.slug} item={item} />
+        ))}
+        {newsletterCards.map((p) => {
           const dateLabel = fmtNewsletterPostDate(p.published_at);
           const source = newsletterSourceLabel(p);
           const preview = (p.subtitle || "").trim();
@@ -143,4 +189,9 @@ export function HomeNewsletterPosts({
       </ul>
     </section>
   );
+}
+
+/** Home band: catalog on-site articles + latest publisher posts. */
+export function HomeArticlesBand(props: Omit<Props, "siteArticles">) {
+  return <HomeNewsletterPosts {...props} siteArticles={siteArticlesCatalog()} />;
 }
