@@ -11,6 +11,7 @@ const GROUP_RETURN_HEAD = [
   "Premarket",
   "Postmarket",
   "1D",
+  "1W",
   "10D",
   "1M",
   "MTD",
@@ -24,7 +25,6 @@ const GROUP_EARNINGS_TAIL = ["LstRpt %", "SinceLstRpt"] as const;
 const GROUP_COMPARE_SKIP = new Set<string>([
   ...GROUP_RETURN_HEAD,
   ...GROUP_EARNINGS_TAIL,
-  "1W",
   // Motions-private — keep out of public theme/stock metric tables.
   "120D",
   "60D",
