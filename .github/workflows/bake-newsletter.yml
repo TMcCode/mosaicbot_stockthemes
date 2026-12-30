@@ -1,7 +1,7 @@
 # Bake Field of Themes (Beehiiv) + Alt Data Observer (Substack RSS)
 # → newsletter_posts.v0.json on stockthemes-public (R2).
 #
-# Home/desk can hydrate from that JSON without a full Pages rebuild.
+# Home /articles can hydrate from that JSON without a full Pages rebuild.
 # Secrets: R2_* (required). BEEHIIV_API_KEY + BEEHIIV_PUBLICATION_ID (optional;
 # without them prior Beehiiv posts are kept). Substack origin blocks GHA IPs;
 # bake uses workers/substack-feed-proxy, then keeps prior R2 Substack posts if

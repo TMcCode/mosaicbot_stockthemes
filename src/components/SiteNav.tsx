@@ -71,7 +71,7 @@ export function SiteNav() {
                 All themes
               </PrefetchIntentLink>
               <PrefetchIntentLink href="/articles" className={styles.menuItem} role="menuitem">
-                All articles
+                Articles
               </PrefetchIntentLink>
               <div className={styles.menuMobileAccount}>
                 <SiteNavAuth variant="menu" />

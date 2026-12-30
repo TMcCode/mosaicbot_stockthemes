@@ -4,7 +4,7 @@ import type { NewsletterPostV0 } from "@/types/newsletter_posts.v0";
 
 import styles from "./HomeNewsletterPosts.module.css";
 
-/** Home strip — pairs left/right; full archive on `/desk`. */
+/** Newsletter strip — full archive on `/articles`. */
 export const HOME_NEWSLETTER_PREVIEW_COUNT = 6;
 
 export function fmtNewsletterPostDate(iso: string | null | undefined): string {
@@ -29,9 +29,9 @@ export function newsletterSourceLabel(p: NewsletterPostV0): string {
 type Props = {
   posts: NewsletterPostV0[];
   maxCards?: number;
-  /** Home: View all → /desk. Archive page: hide that link. */
+  /** When shown on home (if reused): View all → /articles. Archive page: hide that link. */
   showViewAll?: boolean;
-  /** When false, skip the section h2 (used on `/desk` which has its own page title). */
+  /** When false, skip the section h2 (used on `/articles` which has its own page title). */
   showHeading?: boolean;
 };
 
@@ -83,7 +83,7 @@ export function HomeNewsletterPosts({
               <span className={styles.sep} aria-hidden="true">
                 ·
               </span>
-              <Link href="/desk" className={styles.viewAll}>
+              <Link href="/articles" className={styles.viewAll}>
                 View all →
               </Link>
             </>

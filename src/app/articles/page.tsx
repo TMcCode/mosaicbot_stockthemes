@@ -1,38 +1,42 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import type { Metadata } from "next";
 
+import { HomeNewsletterPostsLive } from "@/components/HomeNewsletterPostsLive";
 import { PageSurface } from "@/components/PageSurface";
-import catalog from "@/data/articles/index.json";
+import { loadNewsletterPosts } from "@/lib/loadNewsletterPosts";
 import { buildPageMetadata } from "@/lib/seoMetadata";
 
 import pageStyles from "../page.module.css";
-import styles from "@/components/articles/outlookArticle.module.css";
+import articleStyles from "@/components/articles/outlookArticle.module.css";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "All articles",
-  description: "Long-form Stock Themes articles.",
+  title: "Articles",
+  description:
+    "Field of Themes and Alt Data Observer notes — thesis context and alternative-data signals.",
   path: "/articles",
 });
 
-export default function ArticlesPage() {
+export default async function ArticlesPage() {
+  const loaded = await loadNewsletterPosts();
+  const posts = loaded?.bundle?.posts ?? [];
+
   return (
     <PageSurface>
       <main className={pageStyles.main}>
-        <div className={styles.listIntro}>
-          <h1>All articles</h1>
+        <div className={articleStyles.listIntro}>
+          <p>
+            <Link href="/">← Home</Link>
+          </p>
+          <h1>Articles</h1>
+          <p>Field of Themes and Alt Data Observer — open any note on its publisher site.</p>
         </div>
-        {catalog.articles.map((item) => (
-          <Link key={item.slug} href={`/articles/${item.slug}`} className={styles.card}>
-            <img src={item.image} alt="" width={88} height={64} />
-            <div>
-              <h2>{item.title}</h2>
-              <p className={styles.meta}>
-                {item.byline} · {item.date}
-              </p>
-              <p>{item.summary}</p>
-            </div>
-          </Link>
-        ))}
+
+        <HomeNewsletterPostsLive
+          posts={posts}
+          maxCards={40}
+          showViewAll={false}
+          showHeading={false}
+        />
       </main>
     </PageSurface>
   );

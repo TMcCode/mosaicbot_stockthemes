@@ -46,7 +46,7 @@ export const HOW_TO_SECTIONS: HowToSection[] = [
     id: "desk-and-docs",
     title: "5. Use the desk + docs so the process compounds",
     body: [
-      "Read From the desk for editorial pulse. Use methodology and factors docs when a chart looks too clean or a factor tilt surprises you.",
+      "Read Articles (Field of Themes and Alt Data Observer) for editorial pulse. Use methodology and factors docs when a chart looks too clean or a factor tilt surprises you.",
       "The edge is the loop — search → map → watch → verify — repeated, not another tab of unread links.",
     ],
   },

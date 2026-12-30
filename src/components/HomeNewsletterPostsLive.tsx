@@ -21,7 +21,7 @@ function parsePosts(raw: unknown): NewsletterPostV0[] | null {
 
 /**
  * SSR posts from build cache, then one client fetch of `newsletter_posts.v0.json`
- * so a scheduled bake → R2 can refresh From the desk without a Pages redeploy.
+ * so a scheduled bake → R2 can refresh `/articles` without a Pages redeploy.
  */
 export function HomeNewsletterPostsLive({
   posts,

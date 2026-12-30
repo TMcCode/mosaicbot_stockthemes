@@ -42,7 +42,7 @@ export default function DocsHowToPage() {
 
       <p className={`${styles.howToCopy} ${styles.aboutFooterNote}`}>{HOW_TO_FOOTNOTE}</p>
       <p className={`${styles.howToCopy} ${styles.aboutFooterNote}`}>
-        Related: <Link href="/desk">From the desk</Link>
+        Related: <Link href="/articles">Articles</Link>
         {" · "}
         <Link href="/compare">Theme returns table</Link>
         {" · "}

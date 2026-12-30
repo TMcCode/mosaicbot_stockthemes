@@ -2,7 +2,7 @@ import { AdPlacement } from "@/components/AdPlacement";
 import { HomeExploreChanging } from "@/components/HomeExploreChanging";
 import { HomePublisherIntro } from "@/components/HomePublisherIntro";
 import { LazyHomeNarrativeRadar } from "@/components/LazyHomeNarrativeRadar";
-import { LazyHomeNewsletterPostsLive } from "@/components/LazyHomeNewsletterPostsLive";
+import { HomeSiteArticles } from "@/components/HomeSiteArticles";
 import { LazyHomeThemesInMotionTable } from "@/components/LazyHomeThemesInMotionTable";
 import { LazyThemesInMotionMacroChart } from "@/components/LazyThemesInMotionMacroChart";
 import {
@@ -28,7 +28,6 @@ import { getSearchIndexCached } from "@/lib/getSearchIndexCached";
 import { getMostTalkedAboutCached } from "@/lib/getMostTalkedAboutCached";
 import { getThemesInMotionCached } from "@/lib/getThemesInMotionCached";
 import { filterFeedEventsWithThesisText } from "@/lib/hydrateFeedThesis";
-import { loadNewsletterPosts } from "@/lib/loadNewsletterPosts";
 import { buildTickerCompanyNameMap } from "@/lib/loadSearchIndex";
 import { mergeHomeFeedEvents, prioritizeLifecycleHomeFeed } from "@/lib/mergeHomeFeedEvents";
 import { pickExploreGroups } from "@/lib/pickExploreGroups";
@@ -46,7 +45,7 @@ import styles from "@/app/page.module.css";
 const HOME_FEED_RENDER_LIMIT = 7;
 const HOME_FEED_MAX_DAYS = 10;
 
-/** Heavier home sections — radar / feed / motions / newsletter (parallel Suspense island). */
+/** Heavier home sections — radar / feed / motions / outlook (parallel Suspense island). */
 export async function HomeDeferredBand() {
   const [
     { manifest },
@@ -56,7 +55,6 @@ export async function HomeDeferredBand() {
     motionsRes,
     mostTalkedRes,
     newsRes,
-    newsletterRes,
   ] = await Promise.all([
     getManifestCached(),
     getHomeFeedCached().catch(() => null),
@@ -66,7 +64,6 @@ export async function HomeDeferredBand() {
     getThemesInMotionCached().catch(() => null),
     getMostTalkedAboutCached().catch(() => null),
     getRadarNewsCached().catch(() => null),
-    loadNewsletterPosts().catch(() => null),
   ]);
 
   // Prefer sheet-ordered Most talked about (baked with Motions); fall back to Motions homepage.
@@ -160,7 +157,7 @@ export async function HomeDeferredBand() {
             }
           />
 
-          <LazyHomeNewsletterPostsLive posts={newsletterRes?.bundle?.posts ?? []} />
+          <HomeSiteArticles />
 
           <AdPlacement
             placement="homeDiscoveryMid"
