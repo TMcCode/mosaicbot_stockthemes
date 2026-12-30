@@ -44,8 +44,11 @@
   cursor: not-allowed;
 }
 
-.inlineHint,
-.footerHint {
+/* Beat page `.intro p` (16–18px) on /my. */
+.wrap .inlineHint,
+.wrapEmbedded .inlineHint,
+.wrap .footerHint,
+.wrapEmbedded .footerHint {
   margin: 8px 0 0;
   font-size: 11px;
   line-height: 1.4;
@@ -61,7 +64,8 @@
   text-decoration: underline;
 }
 
-.message {
+.wrap .message,
+.wrapEmbedded .message {
   margin: 8px 0 0;
   font-size: 12px;
   color: var(--text-secondary, #9aa8a6);

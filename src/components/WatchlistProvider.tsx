@@ -12,10 +12,10 @@ import {
 
 import { useSupabaseAuth } from "@/components/SupabaseAuthProvider";
 import {
-  deleteWatchlistItem,
+  deleteWatchlistItems,
   fetchHomeRadarThemeSlugs,
   fetchWatchlistItems,
-  insertWatchlistItem,
+  insertWatchlistItems,
   normalizeHomeRadarSlugs,
   normalizeWatchlistKey,
   updateHomeRadarThemeSlugs,
@@ -42,6 +42,12 @@ type WatchlistContextValue = {
   isSaved: (itemType: WatchlistItemType, itemKey: string) => boolean;
   isHomeRadarPinned: (slug: string) => boolean;
   toggle: (itemType: WatchlistItemType, itemKey: string) => Promise<{ ok: boolean; message?: string }>;
+  addMany: (
+    items: { itemType: WatchlistItemType; itemKey: string }[],
+  ) => Promise<{ ok: boolean; added: number; message?: string }>;
+  removeMany: (
+    items: { itemType: WatchlistItemType; itemKey: string }[],
+  ) => Promise<{ ok: boolean; removed: number; message?: string }>;
   toggleHomeRadarPin: (slug: string) => Promise<{ ok: boolean; message?: string }>;
   refresh: () => Promise<void>;
 };
@@ -223,7 +229,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
           });
         }
         try {
-          await deleteWatchlistItem(user.id, itemType, itemKey);
+          await deleteWatchlistItems(user.id, [{ itemType, itemKey }]);
           if (itemType === "theme") {
             const nextPins = homeRadarSlugs.filter((s) => s !== key);
             if (nextPins.length !== homeRadarSlugs.length) {
@@ -255,7 +261,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
         setTickerKeys((prev) => new Set(prev).add(key));
       }
       try {
-        await insertWatchlistItem(user.id, itemType, itemKey);
+        await insertWatchlistItems(user.id, [{ itemType, itemKey }]);
         if (itemType === "theme" && homeRadarSlugs.length < HOME_RADAR_HOME_CARD_LIMIT) {
           const nextPins = normalizeHomeRadarSlugs([...homeRadarSlugs, key]);
           setHomeRadarSlugs(nextPins);
@@ -280,6 +286,166 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     [configured, user, themeKeys, tickerKeys, homeRadarSlugs, refresh],
   );
 
+  const addMany = useCallback(
+    async (items: { itemType: WatchlistItemType; itemKey: string }[]) => {
+      if (!configured) {
+        return { ok: false, added: 0, message: "Sign-in is not available on this site." };
+      }
+      if (!user) {
+        return { ok: false, added: 0, message: "Sign in to save to your watchlist." };
+      }
+      const next: { itemType: WatchlistItemType; itemKey: string; key: string }[] = [];
+      const seen = new Set<string>();
+      for (const item of items) {
+        const key = normalizeWatchlistKey(item.itemType, item.itemKey);
+        const id = `${item.itemType}:${key}`;
+        if (!key || seen.has(id)) continue;
+        seen.add(id);
+        const saved = item.itemType === "theme" ? themeKeys.has(key) : tickerKeys.has(key);
+        if (saved) continue;
+        next.push({ itemType: item.itemType, itemKey: item.itemKey, key });
+      }
+      if (!next.length) return { ok: true, added: 0 };
+
+      const addedThemes = next.filter((item) => item.itemType === "theme").map((item) => item.key);
+      const addedTickers = next.filter((item) => item.itemType === "ticker").map((item) => item.key);
+      if (addedThemes.length) {
+        setThemeKeys((prev) => {
+          const copy = new Set(prev);
+          for (const key of addedThemes) copy.add(key);
+          return copy;
+        });
+        setThemeOrder((prev) => {
+          const copy = [...prev];
+          for (const key of addedThemes) {
+            if (!copy.includes(key)) copy.push(key);
+          }
+          return copy;
+        });
+        setThemeAddedAt((prev) => {
+          const copy = new Map(prev);
+          const now = new Date().toISOString();
+          for (const key of addedThemes) {
+            if (!copy.has(key)) copy.set(key, now);
+          }
+          return copy;
+        });
+      }
+      if (addedTickers.length) {
+        setTickerKeys((prev) => {
+          const copy = new Set(prev);
+          for (const key of addedTickers) copy.add(key);
+          return copy;
+        });
+      }
+
+      try {
+        await insertWatchlistItems(
+          user.id,
+          next.map((item) => ({ itemType: item.itemType, itemKey: item.itemKey })),
+        );
+        if (addedThemes.length && homeRadarSlugs.length < HOME_RADAR_HOME_CARD_LIMIT) {
+          const nextPins = normalizeHomeRadarSlugs([...homeRadarSlugs, ...addedThemes]);
+          setHomeRadarSlugs(nextPins);
+          try {
+            await updateHomeRadarThemeSlugs(user.id, nextPins);
+          } catch {
+            /* pin optional until migration applied */
+          }
+        }
+        void import("posthog-js")
+          .then(({ default: posthog }) => {
+            for (const item of next) {
+              posthog.capture("watchlist_add", {
+                item_type: item.itemType,
+                item_key: item.key,
+              });
+            }
+          })
+          .catch(() => {});
+        return { ok: true, added: next.length };
+      } catch (e: unknown) {
+        await refresh();
+        const message = formatWatchlistError(e instanceof Error ? e.message : String(e));
+        return { ok: false, added: 0, message };
+      }
+    },
+    [configured, user, themeKeys, tickerKeys, homeRadarSlugs, refresh],
+  );
+
+  const removeMany = useCallback(
+    async (items: { itemType: WatchlistItemType; itemKey: string }[]) => {
+      if (!configured) {
+        return { ok: false, removed: 0, message: "Sign-in is not available on this site." };
+      }
+      if (!user) {
+        return { ok: false, removed: 0, message: "Sign in to save to your watchlist." };
+      }
+      const next: { itemType: WatchlistItemType; itemKey: string; key: string }[] = [];
+      const seen = new Set<string>();
+      for (const item of items) {
+        const key = normalizeWatchlistKey(item.itemType, item.itemKey);
+        const id = `${item.itemType}:${key}`;
+        if (!key || seen.has(id)) continue;
+        seen.add(id);
+        const saved = item.itemType === "theme" ? themeKeys.has(key) : tickerKeys.has(key);
+        if (!saved) continue;
+        next.push({ itemType: item.itemType, itemKey: item.itemKey, key });
+      }
+      if (!next.length) return { ok: true, removed: 0 };
+
+      const removedThemes = next.filter((item) => item.itemType === "theme").map((item) => item.key);
+      const removedTickers = next.filter((item) => item.itemType === "ticker").map((item) => item.key);
+      if (removedThemes.length) {
+        const drop = new Set(removedThemes);
+        setThemeKeys((prev) => {
+          const copy = new Set(prev);
+          for (const key of drop) copy.delete(key);
+          return copy;
+        });
+        setThemeOrder((prev) => prev.filter((slug) => !drop.has(slug)));
+        setThemeAddedAt((prev) => {
+          const copy = new Map(prev);
+          for (const key of drop) copy.delete(key);
+          return copy;
+        });
+        setHomeRadarSlugs((prev) => prev.filter((slug) => !drop.has(slug)));
+      }
+      if (removedTickers.length) {
+        const drop = new Set(removedTickers);
+        setTickerKeys((prev) => {
+          const copy = new Set(prev);
+          for (const key of drop) copy.delete(key);
+          return copy;
+        });
+      }
+
+      try {
+        await deleteWatchlistItems(
+          user.id,
+          next.map((item) => ({ itemType: item.itemType, itemKey: item.itemKey })),
+        );
+        if (removedThemes.length) {
+          const drop = new Set(removedThemes);
+          const nextPins = homeRadarSlugs.filter((slug) => !drop.has(slug));
+          if (nextPins.length !== homeRadarSlugs.length) {
+            try {
+              await updateHomeRadarThemeSlugs(user.id, nextPins);
+            } catch {
+              /* non-fatal; next refresh will reconcile */
+            }
+          }
+        }
+        return { ok: true, removed: next.length };
+      } catch (e: unknown) {
+        await refresh();
+        const message = formatWatchlistError(e instanceof Error ? e.message : String(e));
+        return { ok: false, removed: 0, message };
+      }
+    },
+    [configured, user, themeKeys, tickerKeys, homeRadarSlugs, refresh],
+  );
+
   const value = useMemo<WatchlistContextValue>(
     () => ({
       ready,
@@ -293,6 +459,8 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       isSaved,
       isHomeRadarPinned,
       toggle,
+      addMany,
+      removeMany,
       toggleHomeRadarPin,
       refresh,
     }),
@@ -306,6 +474,8 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       isSaved,
       isHomeRadarPinned,
       toggle,
+      addMany,
+      removeMany,
       toggleHomeRadarPin,
       refresh,
     ],

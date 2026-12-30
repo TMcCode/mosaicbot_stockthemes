@@ -72,8 +72,6 @@ export function MyWatchlistPageClient({ compareData }: Props) {
     );
   }
 
-  const email = user.email ?? "";
-
   return (
     <PageSurface>
       <main className={styles.main}>
@@ -81,11 +79,7 @@ export function MyWatchlistPageClient({ compareData }: Props) {
           <p className={styles.eyebrow}>My watchlist</p>
           <h1>Watchlist Performance</h1>
           <div className={myStyles.pageBody}>
-            <p className={styles.introCopy}>
-              Track returns and news for your saved themes and tickers. Pick home cards on{" "}
-              <Link href="/account#watchlist">your account</Link>.
-            </p>
-            <MyWatchlistPerformance email={email} compareData={compareData} />
+            <MyWatchlistPerformance compareData={compareData} />
           </div>
         </div>
       </main>

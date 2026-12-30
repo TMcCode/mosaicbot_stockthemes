@@ -4,7 +4,7 @@ import type { CompareThemesRowV0 } from "@/types/compare_themes.v0";
 import type { ManifestSelectedDateV0 } from "@/types/manifest.v0";
 import type { ThemeCompareReturnsV0 } from "@/types/theme.detail.v0";
 
-const EXCLUDED_COLUMNS = new Set(["LstRpt %", "SinceLstRpt", "1W"]);
+const EXCLUDED_COLUMNS = new Set(["LstRpt %", "SinceLstRpt"]);
 
 export type MyWatchlistCompareRow = {
   slug: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import styles from "@/app/page.module.css";
 import tableStyles from "@/components/CompareThemesTable.module.css";
@@ -13,8 +13,7 @@ import {
   watchlistFilterTickerKey,
 } from "@/components/MyWatchlistFilter";
 import { MyWatchlistNews } from "@/components/MyWatchlistNews";
-import { WatchlistThemeAddCombobox } from "@/components/WatchlistThemeAddCombobox";
-import { WatchlistLimitInterestNote } from "@/components/WatchlistLimitInterestNote";
+import { WatchlistQuickAdd } from "@/components/WatchlistQuickAdd";
 import { useWatchlist } from "@/components/WatchlistProvider";
 import { useWatchlistTickerReturns } from "@/hooks/useWatchlistTickerReturns";
 import { buildSelectedDateLookup, customDateHelpText } from "@/lib/customDateColumnHelp";
@@ -58,16 +57,19 @@ const rowValue = (col: string, row: TableRow) =>
   valueForTrendingColumn(col, row.compareReturns ?? undefined, {}, row.metricName);
 
 type Props = {
-  email: string;
   compareData: MyWatchlistCompareData;
 };
 
-export function MyWatchlistPerformance({ email, compareData }: Props) {
+export function MyWatchlistPerformance({ compareData }: Props) {
   const watchlist = useWatchlist();
   const [sorts, setSorts] = useState<SortState[]>([{ key: "10D", dir: "desc" }]);
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  /** Checked `theme:<slug>` / `ticker:<SYM>` keys for bulk remove. */
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
   /** Unchecked `theme:<slug>` / `ticker:<SYM>` keys — newly saved items default to shown. */
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
+  const selectAllRef = useRef<HTMLInputElement>(null);
 
   const compareAsOf = compareData.available ? compareData.asOf : null;
   const columns = compareData.available ? compareData.columns : [];
@@ -192,36 +194,97 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
     });
   };
 
-  const onRemove = useCallback(
-    async (row: TableRow) => {
-      const id = `${row.kind}:${row.key}`;
-      if (!watchlist || removing) return;
-      setRemoving(id);
-      try {
-        await watchlist.toggle(row.kind, row.key);
-      } finally {
-        setRemoving(null);
-      }
-    },
-    [watchlist, removing],
+  const rowId = (row: TableRow) => `${row.kind}:${row.key}`;
+
+  const visibleIds = useMemo(() => sorted.map(rowId), [sorted]);
+  const selectedVisible = useMemo(
+    () => visibleIds.filter((id) => selected.has(id)),
+    [visibleIds, selected],
   );
+  const allVisibleSelected =
+    visibleIds.length > 0 && selectedVisible.length === visibleIds.length;
+  const someVisibleSelected = selectedVisible.length > 0 && !allVisibleSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = someVisibleSelected;
+  }, [someVisibleSelected]);
+
+  useEffect(() => {
+    const live = new Set(
+      [
+        ...themeSlugs.map((slug) => `theme:${slug}`),
+        ...tickers.map((ticker) => `ticker:${ticker}`),
+      ],
+    );
+    setSelected((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const id of prev) {
+        if (live.has(id)) next.add(id);
+        else changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [themeSlugs, tickers]);
+
+  const toggleSelected = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAllVisible = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        for (const id of visibleIds) next.delete(id);
+      } else {
+        for (const id of visibleIds) next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const onRemoveSelected = useCallback(async () => {
+    if (!watchlist || removing || selectedVisible.length === 0) return;
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      const result = await watchlist.removeMany(
+        selectedVisible.map((id) => {
+          const cut = id.indexOf(":");
+          return {
+            itemType: id.slice(0, cut) as TableRow["kind"],
+            itemKey: id.slice(cut + 1),
+          };
+        }),
+      );
+      if (!result.ok) {
+        setRemoveError(result.message || "Could not remove those items.");
+        return;
+      }
+      setSelected(new Set());
+    } finally {
+      setRemoving(false);
+    }
+  }, [watchlist, removing, selectedVisible]);
 
   const savedCount = themeSlugs.length + tickers.length;
-  const atLimit =
-    ready &&
-    watchlist &&
-    (watchlist.themeCount >= WATCHLIST_THEME_LIMIT ||
-      watchlist.tickerCount >= WATCHLIST_TICKER_LIMIT);
 
   return (
     <div className={localStyles.wrap}>
-      <p className={localStyles.accountLine}>Signed in as {email}</p>
-
       <section className={localStyles.addCard} aria-label="Add to watchlist">
         <h2 className={localStyles.addCardTitle}>Add to watchlist</h2>
-        <WatchlistThemeAddCombobox embedded />
+        <p className={localStyles.addCardLead}>
+          Track returns and news for your saved themes and tickers. Pick home cards on{" "}
+          <Link href="/account#watchlist">your account</Link>.
+        </p>
+        <WatchlistQuickAdd embedded />
         <p className={localStyles.addCardHint}>
-          Search a theme, ticker, or company to add it — or tap ☆ on{" "}
+          Search, paste a list, or use trending themes. You can also tap ☆ on{" "}
           <Link href="/themes">theme pages</Link> and in site search.
         </p>
       </section>
@@ -244,13 +307,12 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
             : `Up to ${WATCHLIST_THEME_LIMIT} themes and ${WATCHLIST_TICKER_LIMIT} tickers`}
         </p>
       </div>
-      {atLimit ? <WatchlistLimitInterestNote className={localStyles.limitInterest} /> : null}
 
       {loadError ? (
         <p className={localStyles.emptyHint}>{loadError}</p>
       ) : savedCount === 0 ? (
         <p className={localStyles.emptyHint}>
-          Nothing saved yet — search a theme, ticker, or company above, or{" "}
+          Nothing saved yet — search, paste a list, use trending themes, or{" "}
           <Link href="/themes">browse themes</Link>.
         </p>
       ) : rows.length === 0 ? (
@@ -259,23 +321,50 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
         </p>
       ) : (
         <section className={localStyles.tableSection} aria-label="Watchlist performance">
-          <p className={localStyles.sortHint}>
-            Click a header to sort. Shift+click adds secondary sort.
-          </p>
-          <div className={tableStyles.scrollWrap}>
-            <div
-              className={tableStyles.table}
-              style={{
-                gridTemplateColumns: `minmax(280px, max-content) repeat(${columns.length}, minmax(84px, max-content))`,
-              }}
-            >
+          <div className={localStyles.tableTools}>
+            <p className={localStyles.sortHint}>
+              Check items to remove more than one. Click a header to sort. Shift+click adds secondary
+              sort.
+            </p>
+            {selectedVisible.length > 0 ? (
               <button
                 type="button"
-                className={`${tableStyles.head} ${tableStyles.sticky}`}
-                onClick={(e) => onHeaderClick(NAME_SORT_KEY, e.shiftKey)}
+                className={localStyles.bulkRemoveBtn}
+                disabled={removing}
+                onClick={() => void onRemoveSelected()}
               >
-                Theme / Ticker
+                {removing
+                  ? "Removing…"
+                  : `Remove ${selectedVisible.length} selected`}
               </button>
+            ) : null}
+          </div>
+          {removeError ? <p className={localStyles.emptyHint}>{removeError}</p> : null}
+          <div className={tableStyles.scrollWrap}>
+            <div
+              className={`${tableStyles.table} ${localStyles.tableGrid}`}
+              style={{
+                gridTemplateColumns: `var(--my-name-col) repeat(${columns.length}, minmax(84px, max-content))`,
+              }}
+            >
+              <div className={`${tableStyles.head} ${tableStyles.sticky} ${localStyles.nameHead}`}>
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  className={localStyles.rowCheck}
+                  checked={allVisibleSelected}
+                  disabled={removing || visibleIds.length === 0}
+                  onChange={toggleSelectAllVisible}
+                  aria-label="Select all visible watchlist items"
+                />
+                <button
+                  type="button"
+                  className={localStyles.nameHeadBtn}
+                  onClick={(e) => onHeaderClick(NAME_SORT_KEY, e.shiftKey)}
+                >
+                  Theme / Ticker
+                </button>
+              </div>
               {columns.map((col) => {
                 const help = customDateHelpText(col, selectedDateByKey);
                 return (
@@ -308,14 +397,14 @@ export function MyWatchlistPerformance({ email, compareData }: Props) {
                     className={`${tableStyles.themeCell} ${tableStyles.sticky}`}
                   >
                     <div className={localStyles.themeRowInner}>
-                      <button
-                        type="button"
-                        className={localStyles.removeBtn}
-                        disabled={removing === keyBase}
-                        onClick={() => void onRemove(row)}
-                      >
-                        Remove
-                      </button>
+                      <input
+                        type="checkbox"
+                        className={localStyles.rowCheck}
+                        checked={selected.has(keyBase)}
+                        disabled={removing}
+                        onChange={() => toggleSelected(keyBase)}
+                        aria-label={`Select ${row.label}`}
+                      />
                       <Link href={row.href} className={tableStyles.themeName}>
                         {row.label}
                       </Link>

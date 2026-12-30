@@ -1,8 +1,4 @@
-import { HELLO_EMAIL } from "@/lib/contactEmails";
-import {
-  WATCHLIST_FREE_PLAN_LINE,
-  watchlistLimitInterestMailto,
-} from "@/lib/watchlist/limitsCopy";
+import { WATCHLIST_FREE_PLAN_LINE } from "@/lib/watchlist/limitsCopy";
 
 type Props = {
   /** Prefixed plan sentence (account / sign-in). */
@@ -10,19 +6,8 @@ type Props = {
   className?: string;
 };
 
-/**
- * Honest “no paid tier yet” note with mailto waitlist interest.
- */
+/** Free-plan cap line. Interest mailto is hidden for now. */
 export function WatchlistLimitInterestNote({ includePlanLine = false, className }: Props) {
-  return (
-    <p className={className}>
-      {includePlanLine ? (
-        <>
-          {WATCHLIST_FREE_PLAN_LINE}{" "}
-        </>
-      ) : null}
-      Interested in more?{" "}
-      <a href={watchlistLimitInterestMailto()}>Email {HELLO_EMAIL}</a>.
-    </p>
-  );
+  if (!includePlanLine) return null;
+  return <p className={className}>{WATCHLIST_FREE_PLAN_LINE}</p>;
 }

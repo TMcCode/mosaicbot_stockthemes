@@ -2231,7 +2231,7 @@ a.secondary {
     letter-spacing: 0.05em;
   }
 
-  .intro h1 {
+  .intro h1:not(.heroTitle) {
     font-size: 34px;
     line-height: 1.08;
   }

@@ -1,0 +1,125 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.searchRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.searchRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.trendBtn,
+.addBtn {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary, #eaf2f0);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trendBtn {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+}
+
+.trendBtn:hover,
+.addBtn:hover {
+  border-color: var(--accent, #26fcd6);
+}
+
+.trendBtn:disabled,
+.addBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pasteLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted, #6e7d7b);
+}
+
+/* Beat page `.intro p` (16–18px) on /my. */
+.wrap .pasteHint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-secondary, #9aa8a6);
+}
+
+.pasteRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.paste {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 64px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--button-secondary-border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary, #eaf2f0);
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.35;
+}
+
+.paste:focus-visible,
+.trendBtn:focus-visible,
+.addBtn:focus-visible {
+  outline: 2px solid var(--accent, #26fcd6);
+  outline-offset: 1px;
+}
+
+.paste::placeholder {
+  color: var(--text-muted, #6e7d7b);
+  opacity: 1;
+}
+
+.paste:disabled {
+  opacity: 0.55;
+}
+
+.wrap .message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary, #9aa8a6);
+}
+
+@media (max-width: 600px) {
+  .searchRow,
+  .pasteRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .searchRow > :first-child {
+    width: 100%;
+  }
+
+  .trendBtn {
+    width: max-content;
+    align-self: flex-start;
+  }
+}

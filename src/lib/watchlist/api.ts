@@ -28,15 +28,25 @@ export async function insertWatchlistItem(
   itemType: WatchlistItemType,
   itemKey: string,
 ): Promise<void> {
+  await insertWatchlistItems(userId, [{ itemType, itemKey }]);
+}
+
+export async function insertWatchlistItems(
+  userId: string,
+  items: { itemType: WatchlistItemType; itemKey: string }[],
+): Promise<void> {
+  if (!items.length) return;
   const supabase = await getWatchlistSupabase();
   if (!supabase) {
     throw new Error("Supabase is not configured.");
   }
-  const { error } = await supabase.from("watchlist_items").insert({
-    user_id: userId,
-    item_type: itemType,
-    item_key: itemKey,
-  });
+  const { error } = await supabase.from("watchlist_items").insert(
+    items.map((item) => ({
+      user_id: userId,
+      item_type: item.itemType,
+      item_key: item.itemKey,
+    })),
+  );
   if (error) {
     throw error;
   }
@@ -47,18 +57,51 @@ export async function deleteWatchlistItem(
   itemType: WatchlistItemType,
   itemKey: string,
 ): Promise<void> {
+  await deleteWatchlistItems(userId, [{ itemType, itemKey }]);
+}
+
+export async function deleteWatchlistItems(
+  userId: string,
+  items: { itemType: WatchlistItemType; itemKey: string }[],
+): Promise<void> {
+  if (!items.length) return;
   const supabase = await getWatchlistSupabase();
   if (!supabase) {
     throw new Error("Supabase is not configured.");
   }
-  const { error } = await supabase
-    .from("watchlist_items")
-    .delete()
-    .eq("user_id", userId)
-    .eq("item_type", itemType)
-    .eq("item_key", itemType === "ticker" ? itemKey.toUpperCase() : itemKey.toLowerCase());
-  if (error) {
-    throw error;
+  const themes = [
+    ...new Set(
+      items
+        .filter((item) => item.itemType === "theme")
+        .map((item) => normalizeWatchlistKey("theme", item.itemKey))
+        .filter(Boolean),
+    ),
+  ];
+  const tickers = [
+    ...new Set(
+      items
+        .filter((item) => item.itemType === "ticker")
+        .map((item) => normalizeWatchlistKey("ticker", item.itemKey))
+        .filter(Boolean),
+    ),
+  ];
+  if (themes.length) {
+    const { error } = await supabase
+      .from("watchlist_items")
+      .delete()
+      .eq("user_id", userId)
+      .eq("item_type", "theme")
+      .in("item_key", themes);
+    if (error) throw error;
+  }
+  if (tickers.length) {
+    const { error } = await supabase
+      .from("watchlist_items")
+      .delete()
+      .eq("user_id", userId)
+      .eq("item_type", "ticker")
+      .in("item_key", tickers);
+    if (error) throw error;
   }
 }
 

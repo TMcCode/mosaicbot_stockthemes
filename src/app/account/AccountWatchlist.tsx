@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import accountStyles from "@/app/account/AccountPage.module.css";
 
 import { useWatchlist } from "@/components/WatchlistProvider";
-import { WatchlistThemeAddCombobox } from "@/components/WatchlistThemeAddCombobox";
+import { WatchlistQuickAdd } from "@/components/WatchlistQuickAdd";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
 import { subscribeSearchIndex } from "@/lib/searchIndexBrowser";
 import { loadSearchIndexClient } from "@/lib/searchThemeHits";
@@ -110,7 +110,7 @@ export function AccountWatchlist() {
       ) : (
         <>
           <div className={accountStyles.watchlistAdd}>
-            <WatchlistThemeAddCombobox embedded />
+            <WatchlistQuickAdd embedded />
           </div>
 
           {message ? <p className={accountStyles.messageErr}>{message}</p> : null}

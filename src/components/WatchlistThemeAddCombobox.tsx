@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { useWatchlist } from "@/components/WatchlistProvider";
-import { HELLO_EMAIL } from "@/lib/contactEmails";
 import { normalizeWatchlistKey } from "@/lib/watchlist/api";
+import { splitWatchlistPaste } from "@/lib/watchlist/parseWatchlistPaste";
 import { WATCHLIST_TICKERS_UI_ENABLED } from "@/lib/watchlist/features";
 import {
   WATCHLIST_THEME_LIMIT,
   WATCHLIST_TICKER_LIMIT,
   watchlistFullHintBody,
   watchlistFullPlaceholder,
-  watchlistLimitInterestMailto,
 } from "@/lib/watchlist/limitsCopy";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
 import { collectSiteSearchHits, themesFromSiteSearchHits } from "@/lib/siteSearchHits";
@@ -31,10 +30,12 @@ type Candidate =
 type Props = {
   /** Inside /my add card — no extra label or footer line. */
   embedded?: boolean;
+  /** Multi-item paste (comma / newline / ticker list) is handled by the parent. */
+  onBulkPaste?: (raw: string) => void;
 };
 
 /** Search box that adds themes or tickers (search-index hits) to the watchlist. */
-export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
+export function WatchlistThemeAddCombobox({ embedded = false, onBulkPaste }: Props) {
   const listId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
   const watchlist = useWatchlist();
@@ -175,6 +176,13 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
           setAddMessage(null);
           ensureEngine();
         }}
+        onPaste={(e) => {
+          if (!onBulkPaste) return;
+          const raw = e.clipboardData.getData("text");
+          if (splitWatchlistPaste(raw).length < 2) return;
+          e.preventDefault();
+          onBulkPaste(raw);
+        }}
         onFocus={() => {
           setOpen(true);
           ensureEngine();
@@ -183,9 +191,7 @@ export function WatchlistThemeAddCombobox({ embedded = false }: Props) {
       />
       {themeFull ? (
         <p className={styles.inlineHint}>
-          {watchlistFullHintBody()} Free plan is {WATCHLIST_THEME_LIMIT} themes; paid tiers aren&apos;t
-          available yet.{" "}
-          <a href={watchlistLimitInterestMailto()}>Email {HELLO_EMAIL}</a> if you need a higher limit.
+          {`${watchlistFullHintBody()} Free plan is ${WATCHLIST_THEME_LIMIT} themes; paid tiers aren't available yet.`}
         </p>
       ) : null}
       {addMessage ? (

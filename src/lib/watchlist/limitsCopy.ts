@@ -19,9 +19,6 @@ export function watchlistLimitInterestMailto(): string {
 /** Proactive plan line (sign-in, account). */
 export const WATCHLIST_FREE_PLAN_LINE = `Free plan: up to ${WATCHLIST_THEME_LIMIT} themes and ${WATCHLIST_TICKER_LIMIT} tickers. Paid tiers aren't available yet.`;
 
-/** Plain-text interest nudge (toasts / string-only errors). */
-export const WATCHLIST_LIMIT_INTEREST_PLAIN = `Email ${HELLO_EMAIL} if you need a higher limit.`;
-
 export function watchlistCountLabel(themeCount: number): string {
   return `${themeCount} of ${WATCHLIST_THEME_LIMIT} themes saved`;
 }
@@ -38,14 +35,14 @@ export function watchlistFullPlaceholder(): string {
   return `Watchlist full (${WATCHLIST_THEME_LIMIT} themes)`;
 }
 
-/** Cap-moment body without the interest clause (UI adds the mailto link). */
+/** Cap-moment body. Interest mailto is hidden for now. */
 export function watchlistFullHintBody(): string {
   return `Watchlist full (${WATCHLIST_THEME_LIMIT} themes max). Remove one to add another.`;
 }
 
 export function watchlistFullErrorMessage(kind: "themes" | "tickers" = "themes"): string {
   const limit = kind === "tickers" ? WATCHLIST_TICKER_LIMIT : WATCHLIST_THEME_LIMIT;
-  return `Watchlist full (${limit} ${kind} max). Remove one from your watchlist first. ${WATCHLIST_LIMIT_INTEREST_PLAIN}`;
+  return `Watchlist full (${limit} ${kind} max). Remove one from your watchlist first.`;
 }
 
 export function homeRadarPinsFullMessage(): string {

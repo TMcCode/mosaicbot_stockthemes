@@ -1,4 +1,4 @@
-/* Intro copy + watchlist body share one tight column (page `.intro` gap is 22px). */
+/* Keep the watchlist body in one tight column (page `.intro` gap is 22px). */
 .pageBody {
   display: flex;
   flex-direction: column;
@@ -10,14 +10,6 @@
 .wrap {
   width: 100%;
   margin-top: 0;
-}
-
-/* `.wrap` prefix: page `.intro p { 18px }` otherwise overrides these paragraph sizes. */
-.wrap .accountLine {
-  margin: 0 0 10px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--text-secondary, #9aa8a6);
 }
 
 .toolbar {
@@ -60,22 +52,6 @@
   color: var(--text-muted, #6e7d7b);
 }
 
-.wrap .limitInterest {
-  margin: -8px 0 16px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text-muted, #6e7d7b);
-}
-
-.limitInterest a {
-  color: var(--accent, #26fcd6);
-  text-decoration: none;
-}
-
-.limitInterest a:hover {
-  text-decoration: underline;
-}
-
 .addCard {
   margin-bottom: 14px;
   padding: 14px 16px;
@@ -85,11 +61,18 @@
 }
 
 .addCardTitle {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--text-muted, #6e7d7b);
+}
+
+.wrap .addCardLead {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--text-muted, #6e7d7b);
 }
 
@@ -104,8 +87,27 @@
   margin-top: 4px;
 }
 
+.tableGrid {
+  --my-name-col: minmax(280px, max-content);
+}
+
+@media (max-width: 600px) {
+  .tableGrid {
+    --my-name-col: 156px;
+  }
+}
+
+.tableTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 4px;
+}
+
 .wrap .sortHint {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 11px;
   line-height: 1.3;
   color: var(--text-muted, #6e7d7b);
@@ -156,7 +158,41 @@
   text-decoration: underline;
 }
 
-.removeBtn {
+.nameHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nameHeadBtn {
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.rowCheck {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent, #26fcd6);
+  cursor: pointer;
+}
+
+.rowCheck:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.bulkRemoveBtn {
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 600;
@@ -168,9 +204,14 @@
   cursor: pointer;
 }
 
-.removeBtn:hover {
+.bulkRemoveBtn:hover {
   border-color: var(--accent, #26fcd6);
   color: var(--text-primary, #eaf2f0);
+}
+
+.bulkRemoveBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .kindTag {
@@ -185,7 +226,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: max-content;
+  min-width: 0;
 }
 
 .tickerPills {
