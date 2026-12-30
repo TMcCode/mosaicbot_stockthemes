@@ -18,6 +18,16 @@ const ET_CALENDAR_DAY = new Intl.DateTimeFormat("en-CA", {
 /** Regular-session close — same cutoff as news_radar ``close_movers_gate``. */
 export const REGULAR_CLOSE_MINS = 16 * 60;
 
+/**
+ * Overnight boards hide at 07:00 ET the next morning. Premarket 1D stays
+ * prior-session close-to-close until the cash open, so the 1D close board
+ * remains valid through this cutoff.
+ */
+export const CLOSE_BOARD_MORNING_HIDE_MINS = 7 * 60;
+
+/** Weekend 10D board starts when the Friday 1D overnight board hides. */
+export const WEEKEND_CLOSE_BOARD_START_MINS = CLOSE_BOARD_MORNING_HIDE_MINS;
+
 type EtParts = {
   weekday: string;
   hour: number;
@@ -45,8 +55,8 @@ function etCalendarDay(at: Date): string {
 }
 
 /**
- * Weekday 1D overnight: Mon–Fri from 16:00 ET through next morning 03:59 ET.
- * Fri close → Sat 04:00 hide. Hidden Mon early (post-weekend) and mid-session.
+ * Weekday 1D overnight: Mon–Fri from 16:00 ET through next morning 06:59 ET.
+ * Fri close → Sat 07:00 hide. Hidden Mon early (post-weekend) and mid-session.
  */
 export function isWeekdayCloseMoversBoardWindow(at: Date = new Date()): boolean {
   const p = etParts(at);
@@ -54,28 +64,28 @@ export function isWeekdayCloseMoversBoardWindow(at: Date = new Date()): boolean 
 
   if (p.weekday === "Sat") {
     // Overnight from Friday close only.
-    return mins < 4 * 60;
+    return mins < CLOSE_BOARD_MORNING_HIDE_MINS;
   }
   if (p.weekday === "Sun") return false;
 
   // Mon–Fri
   if (mins >= 16 * 60) return true;
   // Tue–Fri early morning = prior weekday overnight; Mon early is weekend board.
-  if (mins < 4 * 60 && p.weekday !== "Mon") return true;
+  if (mins < CLOSE_BOARD_MORNING_HIDE_MINS && p.weekday !== "Mon") return true;
   return false;
 }
 
 /**
- * Weekend 10D board: Sat 06:00 ET through Mon 03:59 ET (hide at Mon 04:00).
- * Covers after Saturday drop/publish through the rest of the weekend.
+ * Weekend 10D board: Sat 07:00 ET through Mon 06:59 ET (hide at Mon 07:00).
+ * Starts when the Friday overnight board hides; Saturday drop/publish can land earlier.
  */
 export function isWeekendCloseMoversBoardWindow(at: Date = new Date()): boolean {
   const p = etParts(at);
   const mins = minsOfDay(p);
 
-  if (p.weekday === "Sat") return mins >= 6 * 60;
+  if (p.weekday === "Sat") return mins >= WEEKEND_CLOSE_BOARD_START_MINS;
   if (p.weekday === "Sun") return true;
-  if (p.weekday === "Mon") return mins < 4 * 60;
+  if (p.weekday === "Mon") return mins < CLOSE_BOARD_MORNING_HIDE_MINS;
   return false;
 }
 
@@ -108,15 +118,17 @@ export function weekdayCloseBoardSessionDay(at: Date = new Date()): string | nul
   const p = etParts(at);
   const mins = minsOfDay(p);
   if (mins >= REGULAR_CLOSE_MINS) return etCalendarDay(at);
-  // Early-morning overnight: prior ET calendar day (Fri if Sat before 4a).
+  // Early-morning overnight: prior ET calendar day (Fri if Sat before 7a).
   const probe = new Date(at.getTime() - 12 * 60 * 60 * 1000);
   return etCalendarDay(probe);
 }
 
 /**
- * True when ``as_of`` is a full timestamp on the weekday board's session day
- * at/after regular close. Midday same-day publishes must not open the board
- * (wall-clock after 4pm is not enough).
+ * True when ``as_of`` proves the weekday close board is showing real close prints.
+ * Same-evening: session-day timestamp at/after regular close.
+ * Next morning through the 7a hide: also accept a pre-hide stamp on the new
+ * calendar day — overnight Pages/slim rebuilds move ``as_of`` forward while 1D
+ * is still prior-session close-to-close. Midday same-day publishes still fail.
  */
 export function isSessionCloseMoversAsOfReady(
   asOf: string | null | undefined,
@@ -126,7 +138,11 @@ export function isSessionCloseMoversAsOfReady(
   if (!sessionDay) return false;
   const asOfDate = moversAsOfEtDate(asOf);
   if (!asOfDate) return false;
-  if (etCalendarDay(asOfDate) !== sessionDay) return false;
-  const mins = minsOfDay(etParts(asOfDate));
-  return mins >= REGULAR_CLOSE_MINS;
+  const asOfDay = etCalendarDay(asOfDate);
+  const asOfMins = minsOfDay(etParts(asOfDate));
+  if (asOfDay === sessionDay && asOfMins >= REGULAR_CLOSE_MINS) return true;
+
+  const nowParts = etParts(at);
+  if (minsOfDay(nowParts) >= CLOSE_BOARD_MORNING_HIDE_MINS) return false;
+  return asOfDay === etCalendarDay(at) && asOfMins < CLOSE_BOARD_MORNING_HIDE_MINS;
 }

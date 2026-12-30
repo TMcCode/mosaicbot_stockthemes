@@ -61,18 +61,29 @@ test("Mon early morning is weekend board (not weekday overnight)", () => {
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 26, 2)), true);
 });
 
-test("Mon after 4a hidden until close", () => {
-  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 26, 4)), false);
+test("Mon overnight weekend board stays through 6:59a; hidden at 7a until close", () => {
+  assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 10, 26, 6, 59)), true);
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 26, 6, 59)), true);
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 26, 7)), false);
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 26, 12)), false);
 });
 
-test("Fri close open; Sat before 4a weekday overnight; Sat gap then weekend", () => {
+test("Tue overnight 1D board stays through 6:59a; hidden at 7a", () => {
+  assert.equal(isWeekdayCloseMoversBoardWindow(etDate(2026, 10, 27, 6, 59)), true);
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 27, 6, 59)), true);
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 27, 7)), false);
+});
+
+test("Fri close open; Sat weekday overnight through 6:59a; weekend at 7a", () => {
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 30, 17)), true); // Fri
   assert.equal(isWeekdayCloseMoversBoardWindow(etDate(2026, 10, 31, 2)), true); // Sat early
   assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 10, 31, 2)), false);
-  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 31, 5)), false); // Sat 5a gap
-  assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 10, 31, 6)), true); // Sat 6a
-  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 31, 6)), true);
+  assert.equal(isWeekdayCloseMoversBoardWindow(etDate(2026, 10, 31, 6, 59)), true);
+  assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 10, 31, 6, 59)), false);
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 31, 6, 59)), true);
+  assert.equal(isWeekdayCloseMoversBoardWindow(etDate(2026, 10, 31, 7)), false);
+  assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 10, 31, 7)), true); // Sat 7a
+  assert.equal(isCloseMoversBoardWindow(etDate(2026, 10, 31, 7)), true);
   assert.equal(isWeekendCloseMoversBoardWindow(etDate(2026, 11, 1, 2)), true); // Sun
   assert.equal(isCloseMoversBoardWindow(etDate(2026, 11, 1, 14)), true); // Sun afternoon
 });
@@ -95,4 +106,11 @@ test("overnight board requires prior session post-close as_of", () => {
   assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 26, 14, 24), now), false);
   assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 26, 16, 20), now), true);
   assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 27, 16, 20), now), false);
+});
+
+test("overnight board accepts next-morning as_of after Pages/slim rebuild", () => {
+  const now = etDate(2026, 10, 27, 5, 30); // Tue 5:30a still inside 7a hide
+  assert.equal(weekdayCloseBoardSessionDay(now), "2026-10-26");
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 27, 5, 10), now), true);
+  assert.equal(isSessionCloseMoversAsOfReady(etAsOf(2026, 10, 26, 14, 24), now), false);
 });

@@ -76,7 +76,7 @@ function fmtPct(v: number | undefined): string {
 
 type Props = {
   items: TopMoverTickerItem[];
-  /** 1D on weekdays (ET); 10D on Sat/Sun — set on server with `homeTopMoversTickerPeriod()`. */
+  /** 1D on weekdays (ET) through the next 7a hide; 10D on the weekend board. */
   period?: TopMoverTickerPeriod;
   /** Pre-formatted on the server to avoid locale hydration mismatches. */
   asOfLabel?: string;

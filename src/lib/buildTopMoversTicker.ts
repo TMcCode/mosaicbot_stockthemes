@@ -1,5 +1,8 @@
 import type { ChartPerfReturns } from "@/lib/computeThemePerf";
-import { isWeekendCloseMoversBoardWindow } from "@/lib/closeMoversBoardWindow";
+import {
+  isWeekdayCloseMoversBoardWindow,
+  isWeekendCloseMoversBoardWindow,
+} from "@/lib/closeMoversBoardWindow";
 import { valueForTrendingColumn } from "@/lib/trendingCompareMetrics";
 import type { CompareThemesRowV0 } from "@/types/compare_themes.v0";
 
@@ -21,12 +24,15 @@ const ET_WEEKDAY = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
 });
 
-/** Weekends + Mon before 4a ET use 10D %; weekdays use 1D %. Same compare bundle — no extra fetch. */
+/**
+ * 1D while the weekday close board is up (incl. Sat before 7a); 10D on the
+ * weekend board and the rest of Sat/Sun. Same compare bundle — no extra fetch.
+ */
 export function homeTopMoversTickerPeriod(at: Date = new Date()): TopMoverTickerPeriod {
+  if (isWeekdayCloseMoversBoardWindow(at)) return "1D";
+  if (isWeekendCloseMoversBoardWindow(at)) return "10D";
   const day = ET_WEEKDAY.format(at);
   if (day === "Sat" || day === "Sun") return "10D";
-  // Keep 10D through Mon 03:59 while the weekend close board is still up.
-  if (isWeekendCloseMoversBoardWindow(at)) return "10D";
   return "1D";
 }
 

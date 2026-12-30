@@ -13,12 +13,17 @@ import {
   isWeekendCloseMoversBoardWindow,
   isWeekdayCloseMoversBoardWindow,
 } from "@/lib/closeMoversBoardWindow";
-import type { TopMoverTickerItem, TopMoverTickerPeriod } from "@/lib/buildTopMoversTicker";
+import {
+  homeTopMoversTickerPeriod,
+  type TopMoverTickerItem,
+  type TopMoverTickerPeriod,
+} from "@/lib/buildTopMoversTicker";
 import {
   useLiveCompareBundles,
   type ServerCompareSeed,
 } from "@/hooks/useLiveCompareBundles";
 import { fetchHomeCloseMoverBlurbsBrowser } from "@/lib/fetchHomeCloseMoverBlurbsBrowser";
+import { pickHomeTopMovers } from "@/lib/pickHomeTopMovers";
 import type { HomeCloseMoverBlurbsV0 } from "@/types/home_close_mover_blurbs.v0";
 import type { HomeTopMoversV0 } from "@/types/home_top_movers.v0";
 
@@ -42,8 +47,9 @@ function wantsCloseLeadersPreview(): boolean {
 
 /**
  * Top movers + optional post-close board. Board data/JS load only when the
- * close→4a window is open **and** movers ``as_of`` is post-close (or
- * ``/?close_leaders=1``) — nothing in SSR HTML.
+ * close→7a window is open **and** movers ``as_of`` is post-close (or
+ * ``/?close_leaders=1``) — nothing in SSR HTML. Clock + period stay on the
+ * client so a static Pages bake does not freeze 1D/10D across the morning hide.
  */
 export function HomeTopMoversWithCloseBoard({
   items,
@@ -56,6 +62,8 @@ export function HomeTopMoversWithCloseBoard({
   const [board, setBoard] = useState<CloseMoversBoardPayload | null>(null);
   const [blurbs, setBlurbs] = useState<HomeCloseMoverBlurbsV0 | null>(null);
   const [clockOk, setClockOk] = useState(false);
+  // Seed from the static bake so hydration matches; then follow the ET clock.
+  const [livePeriod, setLivePeriod] = useState<TopMoverTickerPeriod | undefined>(period);
 
   const { topMoversBundle, liveTickerPerformanceAsOf } = useLiveCompareBundles(
     serverCompare,
@@ -74,11 +82,19 @@ export function HomeTopMoversWithCloseBoard({
   useEffect(() => {
     const sync = () => {
       setClockOk(isCloseMoversBoardWindow() || wantsCloseLeadersPreview());
+      setLivePeriod(homeTopMoversTickerPeriod());
     };
     sync();
     const id = window.setInterval(sync, 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  const activePeriod = livePeriod ?? period;
+  const periodItems = useMemo(() => {
+    if (!activePeriod) return items;
+    const picked = pickHomeTopMovers(topMoversBundle ?? serverTopMovers, activePeriod);
+    return picked.length > 0 ? picked : items;
+  }, [activePeriod, items, serverTopMovers, topMoversBundle]);
 
   // Weekday 1D board needs real closing prints — wall-clock after 4pm alone is
   // not enough (midday home_top_movers / compare as_of must not show as "1D close").
@@ -92,10 +108,11 @@ export function HomeTopMoversWithCloseBoard({
     return isSessionCloseMoversAsOfReady(moversAsOf);
   }, [clockOk, moversAsOf]);
 
-  // Weekday overnight board is 1D; weekend board (Sat 6a → Mon 4a) is 10D.
+  // Weekday overnight board is 1D; weekend board (Sat 7a → Mon 7a) is 10D.
   const boardPeriodOk = isWeekendCloseMoversBoardWindow()
-    ? period === "10D"
-    : period === "1D";
+    ? activePeriod === "10D"
+    : activePeriod === "1D";
+  const boardHorizon = activePeriod === "10D" ? "10D" : "1D";
 
   // Paint chips immediately from movers; attach blurbs when the (session-cached) fetch returns.
   useEffect(() => {
@@ -103,8 +120,8 @@ export function HomeTopMoversWithCloseBoard({
       setBoard(null);
       return;
     }
-    setBoard(buildCloseMoversBoard(items, blurbs, { n: 15 }));
-  }, [wantBoard, boardPeriodOk, items, blurbs]);
+    setBoard(buildCloseMoversBoard(periodItems, blurbs, { n: 15, horizon: boardHorizon }));
+  }, [wantBoard, boardPeriodOk, boardHorizon, periodItems, blurbs]);
 
   useEffect(() => {
     if (!wantBoard || !boardPeriodOk) return;
@@ -123,8 +140,8 @@ export function HomeTopMoversWithCloseBoard({
 
   return (
     <HomeTopMoversTickerLive
-      items={items}
-      period={period}
+      items={periodItems}
+      period={activePeriod}
       asOfLabel={asOfLabel}
       tickerPerformanceAsOf={tickerPerformanceAsOf}
       serverCompare={serverCompare}

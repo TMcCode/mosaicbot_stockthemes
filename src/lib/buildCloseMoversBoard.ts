@@ -112,12 +112,14 @@ function toRowsFromLive(
 export function buildCloseMoversBoard(
   items: TopMoverTickerItem[],
   blurbs: HomeCloseMoverBlurbsV0 | null | undefined,
-  options?: { n?: number },
+  options?: { n?: number; horizon?: "1D" | "10D" },
 ): CloseMoversBoardPayload | null {
   const n = options?.n ?? DEFAULT_N;
   const safe = Array.isArray(items) ? items : [];
   const packItems = blurbs?.items;
-  if (Array.isArray(packItems) && packItems.length > 0) {
+  const packHorizon = blurbs?.horizon === "10D" ? "10D" : "1D";
+  const horizonOk = !options?.horizon || packHorizon === options.horizon;
+  if (horizonOk && Array.isArray(packItems) && packItems.length > 0) {
     const maps = liveMaps(safe);
     const top = rowsFromBlurbs(blurbs!, "top", n, maps);
     const bottom = rowsFromBlurbs(blurbs!, "bottom", n, maps);

@@ -53,6 +53,28 @@ describe("buildCloseMoversBoard", () => {
     expect(board!.top[0]!.returnPct).toBe(5);
   });
 
+  it("ignores blurbs from the other horizon", () => {
+    const blurbs: HomeCloseMoverBlurbsV0 = {
+      schema_version: 0,
+      as_of: "2026-03-02T21:30:00Z",
+      horizon: "10D",
+      items: [
+        {
+          rank: 1,
+          tier: "top",
+          theme: "Alpha",
+          slug: "alpha",
+          return_pct: 12,
+          blurb: "Ten-day leader.",
+        },
+      ],
+    };
+    const board = buildCloseMoversBoard(items, blurbs, { n: 2, horizon: "1D" });
+    expect(board).not.toBeNull();
+    expect(board!.top.every((r) => r.blurb === null)).toBe(true);
+    expect(board!.top[0]!.slug).toBe("alpha");
+  });
+
   it("builds from live movers when blurbs are empty", () => {
     const board = buildCloseMoversBoard(items, null, { n: 2 });
     expect(board).not.toBeNull();
