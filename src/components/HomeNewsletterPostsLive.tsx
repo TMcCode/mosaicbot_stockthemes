@@ -13,6 +13,7 @@ type Props = {
   siteArticles?: SiteArticleCatalogItem[];
   showViewAll?: boolean;
   showHeading?: boolean;
+  featuredLayout?: boolean;
 };
 
 function parsePosts(raw: unknown): NewsletterPostV0[] | null {
@@ -31,6 +32,7 @@ export function HomeNewsletterPostsLive({
   siteArticles,
   showViewAll,
   showHeading,
+  featuredLayout,
 }: Props) {
   const [livePosts, setLivePosts] = useState(posts);
 
@@ -61,13 +63,18 @@ export function HomeNewsletterPostsLive({
       siteArticles={siteArticles}
       showViewAll={showViewAll}
       showHeading={showHeading}
+      featuredLayout={featuredLayout}
     />
   );
 }
 
 /** Home: manual catalog articles + live publisher posts. */
-export function HomeArticlesBandLive(props: Omit<Props, "siteArticles">) {
+export function HomeArticlesBandLive(props: Omit<Props, "siteArticles" | "featuredLayout">) {
   return (
-    <HomeNewsletterPostsLive {...props} siteArticles={siteArticlesCatalog()} />
+    <HomeNewsletterPostsLive
+      {...props}
+      siteArticles={siteArticlesCatalog()}
+      featuredLayout
+    />
   );
 }

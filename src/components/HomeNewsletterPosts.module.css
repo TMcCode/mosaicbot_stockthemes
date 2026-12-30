@@ -60,6 +60,77 @@
   color: var(--text-muted);
 }
 
+.featuredWrap {
+  margin-bottom: 8px;
+}
+
+.featuredCard {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  min-height: 120px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.featuredCard:hover {
+  border-color: rgba(38, 252, 214, 0.55);
+}
+
+.featuredCard:hover .featuredTitle {
+  color: var(--accent);
+}
+
+:global(.st-theme[data-theme="light"]) .featuredCard {
+  background: #ffffff;
+  border-color: rgba(59, 77, 161, 0.16);
+}
+
+.featuredMedia {
+  position: relative;
+  min-height: 120px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.featuredBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.featuredTitle {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.featuredPreview {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .grid {
   list-style: none;
   margin: 0;
@@ -211,6 +282,16 @@
 }
 
 @media (max-width: 640px) {
+  .featuredCard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .featuredMedia {
+    min-height: 140px;
+    max-height: 160px;
+  }
+
   .grid {
     grid-template-columns: 1fr;
   }
@@ -225,8 +306,8 @@
     justify-content: flex-start;
   }
 
-  /* Strip with heading (archive uses .sectionFlush): show 3 posts on phones. */
-  .section:not(.sectionFlush) .cardItem:nth-child(n + 4) {
+  /* Home grid (archive uses .sectionFlush): show 3 compact rows on phones. */
+  .section:not(.sectionFlush) .grid .cardItem:nth-child(n + 4) {
     display: none;
   }
 }

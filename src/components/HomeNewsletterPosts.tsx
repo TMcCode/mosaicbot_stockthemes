@@ -1,6 +1,11 @@
 import Link from "next/link";
 
 import {
+  buildHomeArticlesFeed,
+  splitFeaturedHomeArticles,
+  type HomeArticleFeedItem,
+} from "@/lib/homeArticlesFeed";
+import {
   siteArticlesCatalog,
   type SiteArticleCatalogItem,
 } from "@/lib/siteArticlesCatalog";
@@ -8,7 +13,7 @@ import type { NewsletterPostV0 } from "@/types/newsletter_posts.v0";
 
 import styles from "./HomeNewsletterPosts.module.css";
 
-/** Newsletter cards on home after any on-site articles from the catalog. */
+/** Grid rows under the full-width featured card on home. */
 export const HOME_NEWSLETTER_PREVIEW_COUNT = 6;
 
 export function fmtNewsletterPostDate(iso: string | null | undefined): string {
@@ -33,45 +38,184 @@ export function newsletterSourceLabel(p: NewsletterPostV0): string {
 type Props = {
   posts: NewsletterPostV0[];
   maxNewsletterCards?: number;
-  /** On-site articles from index.json — home: all; archive page: omit. */
   siteArticles?: SiteArticleCatalogItem[];
   showViewAll?: boolean;
   showHeading?: boolean;
+  /** Home: newest full-width, then six in the grid. Archive: flat list. */
+  featuredLayout?: boolean;
 };
 
-function SiteArticleCard({ item }: { item: SiteArticleCatalogItem }) {
-  const img = String(item.image || "").trim();
-  const preview = (item.summary || "").trim();
+function feedItemKey(entry: HomeArticleFeedItem): string {
+  return entry.kind === "site" ? `site:${entry.item.slug}` : entry.post.id;
+}
+
+function ArticleCardBody({
+  source,
+  dateLabel,
+  dateTime,
+  title,
+  preview,
+  featured,
+}: {
+  source: string;
+  dateLabel: string;
+  dateTime?: string;
+  title: string;
+  preview: string;
+  featured?: boolean;
+}) {
   return (
-    <li key={`site:${item.slug}`} className={styles.cardItem}>
-      <Link href={`/articles/${item.slug}`} className={styles.card}>
-        <div
-          className={`${styles.media} ${img ? "" : styles.mediaFallback}`}
-          data-source="site"
-        >
-          {img ? (
-            // eslint-disable-next-line @next/next/no-img-element -- static hero art
-            <img src={img} alt="" className={styles.thumb} loading="lazy" decoding="async" />
-          ) : (
-            <span className={styles.mediaLabel}>stockthemes.ai</span>
-          )}
-        </div>
-        <div className={styles.body}>
-          <span className={styles.meta}>
-            <span className={styles.source}>{item.byline || "stockthemes.ai"}</span>
-            {item.date ? (
-              <>
-                <span className={styles.dot} aria-hidden="true">
-                  ·
-                </span>
-                <span>{item.date}</span>
-              </>
-            ) : null}
-          </span>
-          <span className={styles.title}>{item.title}</span>
-          {preview ? <span className={styles.preview}>{preview}</span> : null}
-        </div>
-      </Link>
+    <div className={featured ? styles.featuredBody : styles.body}>
+      <span className={styles.meta}>
+        <span className={styles.source}>{source}</span>
+        {dateLabel ? (
+          <>
+            <span className={styles.dot} aria-hidden="true">
+              ·
+            </span>
+            {dateTime ? <time dateTime={dateTime}>{dateLabel}</time> : <span>{dateLabel}</span>}
+          </>
+        ) : null}
+      </span>
+      <span className={featured ? styles.featuredTitle : styles.title}>{title}</span>
+      {preview ? (
+        <span className={featured ? styles.featuredPreview : styles.preview}>{preview}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function SiteArticleMedia({
+  item,
+  featured,
+}: {
+  item: SiteArticleCatalogItem;
+  featured?: boolean;
+}) {
+  const img = String(item.image || "").trim();
+  return (
+    <div
+      className={`${featured ? styles.featuredMedia : styles.media} ${img ? "" : styles.mediaFallback}`}
+      data-source="site"
+    >
+      {img ? (
+        // eslint-disable-next-line @next/next/no-img-element -- static hero art
+        <img src={img} alt="" className={styles.thumb} loading="lazy" decoding="async" />
+      ) : (
+        <span className={styles.mediaLabel}>stockthemes.ai</span>
+      )}
+    </div>
+  );
+}
+
+function NewsletterMedia({
+  post,
+  featured,
+}: {
+  post: NewsletterPostV0;
+  featured?: boolean;
+}) {
+  const source = newsletterSourceLabel(post);
+  const img = String(post.image_url || "").trim();
+  return (
+    <div
+      className={`${featured ? styles.featuredMedia : styles.media} ${img ? "" : styles.mediaFallback}`}
+      data-source={post.source}
+    >
+      {img ? (
+        // eslint-disable-next-line @next/next/no-img-element -- external Substack/Beehiiv CDN
+        <img src={img} alt="" className={styles.thumb} loading="lazy" decoding="async" />
+      ) : (
+        <span className={styles.mediaLabel}>{source}</span>
+      )}
+    </div>
+  );
+}
+
+function FeaturedArticleCard({ entry }: { entry: HomeArticleFeedItem }) {
+  if (entry.kind === "site") {
+    const item = entry.item;
+    const preview = (item.summary || "").trim();
+    return (
+      <div className={styles.featuredWrap}>
+        <Link href={`/articles/${item.slug}`} className={styles.featuredCard}>
+          <SiteArticleMedia item={item} featured />
+          <ArticleCardBody
+            featured
+            source={item.byline || "stockthemes.ai"}
+            dateLabel={item.date}
+            title={item.title}
+            preview={preview}
+          />
+        </Link>
+      </div>
+    );
+  }
+  const p = entry.post;
+  const dateLabel = fmtNewsletterPostDate(p.published_at);
+  const preview = (p.subtitle || "").trim();
+  const source = newsletterSourceLabel(p);
+  return (
+    <div className={styles.featuredWrap}>
+      <a
+        href={p.url}
+        className={styles.featuredCard}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <NewsletterMedia post={p} featured />
+        <ArticleCardBody
+          featured
+          source={source}
+          dateLabel={dateLabel}
+          dateTime={p.published_at || undefined}
+          title={p.title}
+          preview={preview}
+        />
+      </a>
+    </div>
+  );
+}
+
+function CompactArticleCard({ entry }: { entry: HomeArticleFeedItem }) {
+  if (entry.kind === "site") {
+    const item = entry.item;
+    const preview = (item.summary || "").trim();
+    return (
+      <li className={styles.cardItem}>
+        <Link href={`/articles/${item.slug}`} className={styles.card}>
+          <SiteArticleMedia item={item} />
+          <ArticleCardBody
+            source={item.byline || "stockthemes.ai"}
+            dateLabel={item.date}
+            title={item.title}
+            preview={preview}
+          />
+        </Link>
+      </li>
+    );
+  }
+  const p = entry.post;
+  const dateLabel = fmtNewsletterPostDate(p.published_at);
+  const source = newsletterSourceLabel(p);
+  const preview = (p.subtitle || "").trim();
+  return (
+    <li className={styles.cardItem}>
+      <a
+        href={p.url}
+        className={styles.card}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <NewsletterMedia post={p} />
+        <ArticleCardBody
+          source={source}
+          dateLabel={dateLabel}
+          dateTime={p.published_at || undefined}
+          title={p.title}
+          preview={preview}
+        />
+      </a>
     </li>
   );
 }
@@ -82,10 +226,20 @@ export function HomeNewsletterPosts({
   siteArticles,
   showViewAll = true,
   showHeading = true,
+  featuredLayout = false,
 }: Props) {
   const onSite = siteArticles ?? [];
-  const newsletterCards = posts.slice(0, maxNewsletterCards);
-  if (onSite.length === 0 && newsletterCards.length === 0) return null;
+  const publisherPool =
+    featuredLayout || onSite.length > 0
+      ? posts
+      : posts.slice(0, maxNewsletterCards);
+
+  const feed = buildHomeArticlesFeed(onSite, publisherPool);
+  const { featured, grid } = featuredLayout
+    ? splitFeaturedHomeArticles(feed)
+    : { featured: null, grid: feed.slice(0, maxNewsletterCards) };
+
+  if (!featured && grid.length === 0) return null;
 
   return (
     <section
@@ -133,65 +287,25 @@ export function HomeNewsletterPosts({
           ) : null}
         </div>
       </div>
-      <ul className={styles.grid}>
-        {onSite.map((item) => (
-          <SiteArticleCard key={item.slug} item={item} />
-        ))}
-        {newsletterCards.map((p) => {
-          const dateLabel = fmtNewsletterPostDate(p.published_at);
-          const source = newsletterSourceLabel(p);
-          const preview = (p.subtitle || "").trim();
-          const img = String(p.image_url || "").trim();
-          return (
-            <li key={p.id} className={styles.cardItem}>
-              <a
-                href={p.url}
-                className={styles.card}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <div
-                  className={`${styles.media} ${img ? "" : styles.mediaFallback}`}
-                  data-source={p.source}
-                >
-                  {img ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- external Substack/Beehiiv CDN
-                    <img
-                      src={img}
-                      alt=""
-                      className={styles.thumb}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span className={styles.mediaLabel}>{source}</span>
-                  )}
-                </div>
-                <div className={styles.body}>
-                  <span className={styles.meta}>
-                    <span className={styles.source}>{source}</span>
-                    {dateLabel ? (
-                      <>
-                        <span className={styles.dot} aria-hidden="true">
-                          ·
-                        </span>
-                        <time dateTime={p.published_at || undefined}>{dateLabel}</time>
-                      </>
-                    ) : null}
-                  </span>
-                  <span className={styles.title}>{p.title}</span>
-                  {preview ? <span className={styles.preview}>{preview}</span> : null}
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {featured ? <FeaturedArticleCard entry={featured} /> : null}
+      {grid.length > 0 ? (
+        <ul className={styles.grid}>
+          {grid.map((entry) => (
+            <CompactArticleCard key={feedItemKey(entry)} entry={entry} />
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }
 
-/** Home band: catalog on-site articles + latest publisher posts. */
-export function HomeArticlesBand(props: Omit<Props, "siteArticles">) {
-  return <HomeNewsletterPosts {...props} siteArticles={siteArticlesCatalog()} />;
+/** Home band: featured latest + six more. */
+export function HomeArticlesBand(props: Omit<Props, "siteArticles" | "featuredLayout">) {
+  return (
+    <HomeNewsletterPosts
+      {...props}
+      siteArticles={siteArticlesCatalog()}
+      featuredLayout
+    />
+  );
 }
