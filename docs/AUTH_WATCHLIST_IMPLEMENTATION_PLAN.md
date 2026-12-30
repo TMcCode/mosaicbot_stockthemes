@@ -5,7 +5,7 @@ Living checklist for sign-in, free watchlists, `/my` Watchlist Performance, and 
 Canonical product context: **MosaicBot** `docs/STOCKTHEMES_AI_SPEC.md`.  
 Related (Dash / paid later): **MosaicBot** `docs/MULTI_USER_AUTH_BILLING_PLAN.md`.
 
-**Status (2026-12-29):** Phases 1–4 are live. Watchlist editing lives on `/account#watchlist`. `/my` is one sortable table of saved themes and tickers, a filter, and watchlist news. Notifications are specified below and not built.
+**Status (2026-12-30):** Phases 1–4 are live. Watchlist editing lives on `/account#watchlist`. `/my` is one sortable table of saved themes and tickers, a filter, and watchlist news. Notifications are specified below and not built.
 
 ---
 
@@ -19,9 +19,9 @@ Related (Dash / paid later): **MosaicBot** `docs/MULTI_USER_AUTH_BILLING_PLAN.md
 | **Public content** | Theme, group, and stock pages stay public |
 | **Watchlist** | Sign-in required. Max **20 themes** and **20 tickers** per user (`WATCHLIST_TICKERS_UI_ENABLED` is on) |
 | **Ticker returns** | `/my` loads each saved ticker's Tier B `stocks/<TICKER>.price_returns.v0.json` via `/cdn-app`. No site-wide `compare_tickers.v0.json` |
-| **Newsletter** | **Beehiiv iframe** on production. Independent of watchlist notifications |
+| **Newsletter** | **Beehiiv iframe** on production. Beehiiv and Substack still deliver the issues. The watchlist note may mention a new article or newsletter |
 | **Personalized UI** | `/my` Watchlist Performance: one table, filter, news. Edit saves and home cards on `/account#watchlist` |
-| **Notifications** | Email and on-site. User picks **daily**, **weekly**, or **monthly**. Covers new stories, large 1-day moves, upcoming earnings, and a digest. Not immediate alerts |
+| **Notifications** | One quiet note. On-site first. Email is opt-in and weekly if turned on, default off. Covers watchlist news, unusual 1-day moves, upcoming earnings for saved tickers, and new writing. Skip empty sends. Not immediate alerts |
 
 ---
 
@@ -110,66 +110,82 @@ Columns match homepage / compare: 1D, 10D, MTD, YTD, 1Yr, LstRpt, Since LstRpt, 
 
 ## Notifications (not built)
 
-Locked scope from 2026-12-29. Build this after the open watchlist items above, unless we explicitly start it sooner.
+Working rules from 2026-12-30. Build this after the open watchlist items above, unless we explicitly start it sooner.
 
-### What a user can receive
+The product is one quiet note. News, moves, earnings, and new writing sit in that same note. They are not separate streams.
 
-Each signed-in user chooses which of these are on. Defaults and the exact move threshold are still open (see below).
+### Why the note stays quiet
 
-| Kind | Fires when |
-|------|------------|
-| **News** | A new story is tagged with a saved theme or ticker |
-| **Moves** | A saved theme or ticker's 1-day return crosses a threshold to be set before build |
-| **Earnings** | A saved ticker has an upcoming report date |
-| **Digest** | A periodic roundup of the enabled kinds for that user's watchlist |
+Live volume on 2026-12-30: a random 20-theme list matched a median of 3 news stories that day and 14 over 7 days. Theme 1-day moves are usually small (median absolute move 0.84%; 3% of themes moved 3% or more). A 20-theme list usually had zero names past 3%. Ticker-tagged news is sparse. New articles and newsletters are rare.
 
-Immediate / as-it-happens alerts are out of scope. Cadence is the delivery schedule, not a fifth content type. A digest is the body of that scheduled send.
+### What the note can include
+
+| Kind | Include when | Cap |
+|------|----------------|-----|
+| **News** | A new story is tagged with a saved theme or ticker | About 5 headlines. A noisy theme gets the best few, not every story |
+| **Moves** | A saved theme's 1-day return is **3% or more** in either direction, or a saved ticker's 1-day return is **5% or more** | About 3 moves |
+| **Earnings** | A **saved ticker** has a report date in the next 7 days | About 5 lines. A saved theme does not pull in every constituent report |
+| **New writing** | A site article, Field of Themes post, or Alt Data Observer post published since the last visit or last send | One line per new piece, newest first |
+
+Immediate / as-it-happens alerts are out of scope. Browser push is out of scope for this pass. Daily and monthly cadences are out of scope for this pass.
 
 ### Delivery
 
-- **Email** and **on the site** (an inbox or notification list the user can open while signed in).
-- User chooses **daily**, **weekly**, or **monthly**.
+- **On-site first.** When a signed-in user opens `/my`, a **Since you were last here** strip shows the note if anything is new. If nothing is new, the strip stays hidden.
+- **Email is opt-in.** Default is off. If they turn it on, send **weekly**. The email is the same note, and it points back to `/my`.
+- **Skip empty sends.** Do not send a “nothing new” email. Do not show an empty strip.
 - Unsubscribe / turn off from the email and from account settings.
-- Watchlist notifications are separate from the Beehiiv newsletter.
+- Beehiiv and Substack keep delivering Field of Themes and Alt Data Observer to people who subscribed there. The site note is the pointer for signed-in readers.
+- After someone saves a watchlist, the account page may offer Field of Themes **once**. No popup, and no repeat nag if they skip it.
+
+### Account settings
+
+Keep this small:
+
+- Email: off, or weekly
+- Include news, moves, earnings, and new writing. Once email is on, these can start on; the caps do the quieting
+- On-site new-writing can start on
 
 ### Suggested data (not migrated yet)
 
 Store on the profile or a sibling table, own-row RLS like `watchlist_items`:
 
-- `notify_cadence`: `daily` \| `weekly` \| `monthly` \| `off`
-- `notify_email`, `notify_in_app`: booleans
-- `notify_news`, `notify_moves`, `notify_earnings`: booleans
-- In-app items: user id, kind, theme or ticker key, title, href, created_at, read_at
-- Last-sent watermark so a daily send does not repeat the same story, move, or earnings date
+- `notify_email`: `off` \| `weekly` (default `off`)
+- `notify_in_app`: boolean (default on)
+- `notify_news`, `notify_moves`, `notify_earnings`, `notify_writing`: booleans
+- `newsletter_prompt_seen_at` so the one-time Field of Themes offer does not repeat
+- Last visit / last send watermark so the same story, move, earnings date, or article is not repeated
+- Optional stored note items if the on-site strip needs history: user id, kind, theme or ticker or writing id, title, href, created_at, read_at
 
-Sending needs a server (Cloudflare Worker, Supabase Edge Function, or a scheduled job). The static site cannot hold a mail secret. Do not put a service-role key in the Pages build.
+The on-site strip can also be computed at read time from public JSON plus the watermark. Prefer that until a stored inbox is needed.
+
+Email sending needs a server (Cloudflare Worker, Supabase Edge Function, or a scheduled job). The static site cannot hold a mail secret. Do not put a service-role key in the Pages build.
 
 ### Open before build
 
-- [ ] Default cadence and default on/off for news, moves, and earnings
-- [ ] Move threshold (for example absolute 1D %, or 1D vs SPY)
-- [ ] Earnings window (for example the next 7 days) and whether theme pages imply their constituents
+- [ ] Confirm the 3% theme / 5% ticker move bars after a look at a live week
+- [ ] Confirm first ship is on-site only, with weekly email next
 - [ ] Mail provider and from-address
-- [ ] Empty digest: skip the send, or send a short "nothing new" note
-- [ ] Privacy policy update covering notification email and preference storage
+- [ ] Privacy policy update covering notification email, preference storage, and the last-visit watermark
 
 ### Checklist
 
+- [ ] **Since you were last here** strip on `/my`
 - [ ] Preference UI on `/account`
-- [ ] In-site notification list
-- [ ] Scheduled job that builds each user's digest from watchlist + news + returns + earnings
-- [ ] Email send with unsubscribe
+- [ ] One-time Field of Themes offer on the account page
 - [ ] Watermark / dedupe
+- [ ] Weekly email send with unsubscribe, after on-site is live
 - [ ] Privacy copy
 
 ---
 
 ## Newsletter
 
-Auth and the Beehiiv newsletter stay independent of watchlist notifications.
+Beehiiv still owns Field of Themes delivery. Substack still owns Alt Data Observer delivery. The watchlist note may mention a new issue or site article; it does not replace those newsletters.
 
 - Production uses the Beehiiv embed. `STOCKTHEMES_STATIC_PAGES=1` is set in `deploy-pages.yml`
 - Do not depend on `BEEHIIV_API_KEY` in the Pages deploy
+- New-writing detection uses the site articles catalog plus `newsletter_posts.v0.json`
 
 ---
 
@@ -206,3 +222,4 @@ A paid tier must not require migrating existing watchlist rows.
 | 2026-05-19 | Initial plan: free watchlist, static site + Supabase, `/my` table, Beehiiv iframe, ETL gap for tickers |
 | 2026-05-19 | Added outside-the-codebase checklist |
 | 2026-12-29 | Caught the plan up to the live watchlist: tickers without `compare_tickers.v0.json`, combined `/my` table, filter, news, account editor. Notifications locked as email + on-site, daily/weekly/monthly, covering news, moves, earnings, and a digest. Privacy and terms updated. PostHog funnel saved. Open items: production smoke, RLS check |
+| 2026-12-30 | Tightened notifications to one quiet note: on-site first, weekly email only if opted in, skip empty sends, cap the body, theme 3% / ticker 5% move bars, earnings for saved tickers only, and new writing from site articles plus Field of Themes and Alt Data Observer |
