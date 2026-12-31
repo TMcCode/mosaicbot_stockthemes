@@ -125,9 +125,83 @@
 
 .periodBar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   margin-top: 10px;
+}
+
+.dmaToggleRow {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  height: 23px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dmaToggleLabel {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted, #6e7d7b);
+  user-select: none;
+}
+
+.periodToolbarSlot {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.dmaToggle {
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary, #9aa8a6);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dmaToggle:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.dmaToggleActive {
+  color: #26fcd6;
+  background: rgba(38, 252, 214, 0.08);
+}
+
+:global(.st-theme[data-theme="light"]) .dmaToggleRow {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+:global(.st-theme[data-theme="light"]) .dmaToggleLabel {
+  color: #6b7280;
+}
+
+:global(.st-theme[data-theme="light"]) .dmaToggle {
+  border-left-color: rgba(0, 0, 0, 0.12);
+  color: #586470;
+}
+
+:global(.st-theme[data-theme="light"]) .dmaToggleActive {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.08);
 }
 
 .chartBox {
@@ -153,6 +227,24 @@
 }
 
 @media (max-width: 640px) {
+  .periodBar {
+    gap: 8px;
+  }
+
+  .dmaToggleRow {
+    height: 22px;
+  }
+
+  .dmaToggleLabel {
+    padding: 0 6px;
+    font-size: 9px;
+  }
+
+  .dmaToggle {
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
   .chartBox {
     min-height: 320px;
   }

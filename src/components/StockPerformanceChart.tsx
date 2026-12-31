@@ -14,6 +14,11 @@ import {
 
 import { ChartPeriodToolbar } from "@/components/ChartPeriodToolbar";
 import { useStockthemesTheme } from "@/components/ThemeRoot";
+import {
+  patchDmaSidecarWithLiveTicker,
+  sliceAndRebaseDmaPerformance,
+} from "@/lib/chartDma";
+import { fetchChartDmaSidecar } from "@/lib/chartDmaFetch";
 import { fetchChartSidecar } from "@/lib/chartSidecar";
 import {
   applyChartTheme,
@@ -49,6 +54,7 @@ import {
 } from "@/lib/stockthemesCache";
 import { themeTierBBrowserPath } from "@/lib/themeTierB";
 import { chartViewHeight } from "@/lib/chartViewHeight";
+import type { ChartDmaSidecarV0 } from "@/types/chart_dma.v0";
 import type { ChartPerformanceV0 } from "@/types/chart.v0";
 import type { ManifestSelectedDateV0 } from "@/types/manifest.v0";
 import { themeDisplayLabel } from "@/lib/rotationThemeLabel";
@@ -64,6 +70,12 @@ const THEME_INDEX_LEGEND_TIP =
   "Weight-normalized blend of this ticker’s membership themes (current ThemeWgt held constant). Same series as the Weighted themes row in the table below. See Methodology for the full formula.";
 const SPY_LEGEND_TIP = "S&P 500 total-return index, rebased to 100 at the start of the selected period.";
 const TICKER_LINE_COLOR = OVERLAY_CHART_PALETTE[0];
+const SMA50_ID = "__sma50__";
+const SMA200_ID = "__sma200__";
+const SMA50_COLOR = "#f5b942";
+const SMA200_COLOR = "#94a3b8";
+const SMA50_LEGEND_TIP = "50-session moving average of this ticker, rebased with the price line.";
+const SMA200_LEGEND_TIP = "200-session moving average of this ticker, rebased with the price line.";
 const INTEGER_PRICE_FORMAT = { type: "price" as const, precision: 0, minMove: 1 };
 /** Theme overlays only — ticker + SPY always shown. */
 const MAX_THEME_OVERLAYS = 10;
@@ -90,6 +102,8 @@ type ChartLine = {
   color: string;
   performance: ChartPerformanceV0;
   dotted?: boolean;
+  dashed?: boolean;
+  lineWidth?: 1 | 2;
 };
 
 function toDay(d: string): string {
@@ -160,6 +174,11 @@ export function StockPerformanceChart({
 
   const [period, setPeriod] = useState<OverlayChartPeriod>("1Y");
   const [tickerPerf, setTickerPerf] = useState<ChartPerformanceV0 | null>(null);
+  const [publishedTickerPerf, setPublishedTickerPerf] = useState<ChartPerformanceV0 | null>(null);
+  const [dmaSidecar, setDmaSidecar] = useState<ChartDmaSidecarV0 | null>(null);
+  const [dmaLoading, setDmaLoading] = useState(false);
+  const [showSma50, setShowSma50] = useState(false);
+  const [showSma200, setShowSma200] = useState(false);
   const [spyPerf, setSpyPerf] = useState<ChartPerformanceV0 | null>(
     () => initialBenchmark ?? null,
   );
@@ -201,6 +220,11 @@ export function StockPerformanceChart({
     let stale = false;
     setLoadState("loading");
     setThemeIndexPerf(null);
+    setPublishedTickerPerf(null);
+    setDmaSidecar(null);
+    setDmaLoading(false);
+    setShowSma50(false);
+    setShowSma200(false);
 
     const fetchTickerLive1d = async (): Promise<number | null> => {
       if (!primaryThemeSlug) return null;
@@ -238,6 +262,7 @@ export function StockPerformanceChart({
                 liveTicker1d,
               ) ?? baseTickerPerf)
             : baseTickerPerf;
+        setPublishedTickerPerf(baseTickerPerf);
         setTickerPerf(resolvedTickerPerf);
         setSpyPerf(spy ?? initialBenchmark ?? null);
         const idxChart = app?.theme_index?.chart;
@@ -254,6 +279,46 @@ export function StockPerformanceChart({
       stale = true;
     };
   }, [ticker, initialBenchmark, primaryThemeSlug]);
+
+  const tickerRef = useRef(ticker);
+  tickerRef.current = ticker;
+
+  const ensureDmaSidecar = useCallback(async () => {
+    if (dmaSidecar) return dmaSidecar;
+    const requested = ticker;
+    setDmaLoading(true);
+    try {
+      const loaded = await fetchChartDmaSidecar(requested);
+      if (tickerRef.current !== requested) return null;
+      setDmaSidecar(loaded);
+      return loaded;
+    } finally {
+      if (tickerRef.current === requested) setDmaLoading(false);
+    }
+  }, [dmaSidecar, ticker]);
+
+  const toggleSma50 = useCallback(async () => {
+    if (showSma50) {
+      setShowSma50(false);
+      return;
+    }
+    const loaded = await ensureDmaSidecar();
+    if (loaded) setShowSma50(true);
+  }, [ensureDmaSidecar, showSma50]);
+
+  const toggleSma200 = useCallback(async () => {
+    if (showSma200) {
+      setShowSma200(false);
+      return;
+    }
+    const loaded = await ensureDmaSidecar();
+    if (loaded) setShowSma200(true);
+  }, [ensureDmaSidecar, showSma200]);
+
+  const liveDma = useMemo(
+    () => patchDmaSidecarWithLiveTicker(dmaSidecar, tickerPerf, publishedTickerPerf),
+    [dmaSidecar, tickerPerf, publishedTickerPerf],
+  );
 
   const themeColors = useMemo(() => {
     const map = new Map<string, string>();
@@ -353,6 +418,44 @@ export function StockPerformanceChart({
         performance: slicedTicker,
       },
     ];
+    if (showSma50 && liveDma) {
+      const slicedSma50 = sliceAndRebaseDmaPerformance(
+        tickerPerf,
+        liveDma.sma50,
+        period,
+        customAnchorIso,
+        referenceLastIso,
+      );
+      if (slicedSma50) {
+        lines.push({
+          id: SMA50_ID,
+          name: "50 DMA",
+          color: SMA50_COLOR,
+          performance: slicedSma50,
+          dashed: true,
+          lineWidth: 1,
+        });
+      }
+    }
+    if (showSma200 && liveDma) {
+      const slicedSma200 = sliceAndRebaseDmaPerformance(
+        tickerPerf,
+        liveDma.sma200,
+        period,
+        customAnchorIso,
+        referenceLastIso,
+      );
+      if (slicedSma200) {
+        lines.push({
+          id: SMA200_ID,
+          name: "200 DMA",
+          color: SMA200_COLOR,
+          performance: slicedSma200,
+          dashed: true,
+          lineWidth: 1,
+        });
+      }
+    }
     if (spyPerf) {
       const slicedSpy =
         sliceBenchmarkForPeriod(spyPerf, period, customAnchorIso, referenceLastIso) ?? spyPerf;
@@ -406,6 +509,9 @@ export function StockPerformanceChart({
     customAnchorIso,
     referenceLastIso,
     ticker,
+    showSma50,
+    showSma200,
+    liveDma,
   ]);
 
   useEffect(() => {
@@ -456,8 +562,8 @@ export function StockPerformanceChart({
       if (pts.length < 2) return;
       const api = chart.addLineSeries({
         color: line.color,
-        lineWidth: 2,
-        lineStyle: line.dotted ? LineStyle.Dotted : LineStyle.Solid,
+        lineWidth: line.lineWidth ?? 2,
+        lineStyle: line.dashed ? LineStyle.Dashed : line.dotted ? LineStyle.Dotted : LineStyle.Solid,
         title: "",
         priceLineVisible: false,
         lastValueVisible: false,
@@ -563,8 +669,28 @@ export function StockPerformanceChart({
           <span className={styles.titleAccent}>{displayName || ticker}</span>
           <span className={styles.titleMuted}> vs. S&amp;P 500 Index Over {periodLabel}</span>
         </h2>
-        {loadState === "ready" && (spyPerf || themeIndexPerf) ? (
+        {loadState === "ready" && (spyPerf || themeIndexPerf || showSma50 || showSma200) ? (
           <div className={styles.titleLegend} aria-label="Chart reference lines">
+            {showSma50 ? (
+              <span className={styles.titleLegendItem} title={SMA50_LEGEND_TIP}>
+                <span
+                  className={styles.titleLegendSwatch}
+                  style={{ borderColor: SMA50_COLOR, borderTopStyle: "dashed" }}
+                  aria-hidden
+                />
+                50 DMA
+              </span>
+            ) : null}
+            {showSma200 ? (
+              <span className={styles.titleLegendItem} title={SMA200_LEGEND_TIP}>
+                <span
+                  className={styles.titleLegendSwatch}
+                  style={{ borderColor: SMA200_COLOR, borderTopStyle: "dashed" }}
+                  aria-hidden
+                />
+                200 DMA
+              </span>
+            ) : null}
             {spyPerf ? (
               <span className={styles.titleLegendItem} title={SPY_LEGEND_TIP}>
                 <span
@@ -610,15 +736,42 @@ export function StockPerformanceChart({
 
       {loadState === "ready" && tickerPerf ? (
         <div className={styles.periodBar}>
-          <ChartPeriodToolbar
-            period={period}
-            onPeriodChange={setPeriod}
-            supportedPeriods={supportedPeriods}
-            supportedCustomPeriodKeys={supportedCustomPeriodKeys}
-            customPeriods={customPeriods}
-            variant="detail"
-            hideUnsupported
-          />
+          <div className={styles.dmaToggleRow} role="group" aria-label="Moving averages">
+            <span className={styles.dmaToggleLabel} aria-hidden>
+              DMA
+            </span>
+            <button
+              type="button"
+              className={`${styles.dmaToggle}${showSma50 ? ` ${styles.dmaToggleActive}` : ""}`}
+              aria-pressed={showSma50}
+              aria-label="50-day moving average"
+              disabled={dmaLoading}
+              onClick={() => void toggleSma50()}
+            >
+              50
+            </button>
+            <button
+              type="button"
+              className={`${styles.dmaToggle}${showSma200 ? ` ${styles.dmaToggleActive}` : ""}`}
+              aria-pressed={showSma200}
+              aria-label="200-day moving average"
+              disabled={dmaLoading}
+              onClick={() => void toggleSma200()}
+            >
+              200
+            </button>
+          </div>
+          <div className={styles.periodToolbarSlot}>
+            <ChartPeriodToolbar
+              period={period}
+              onPeriodChange={setPeriod}
+              supportedPeriods={supportedPeriods}
+              supportedCustomPeriodKeys={supportedCustomPeriodKeys}
+              customPeriods={customPeriods}
+              variant="detail"
+              hideUnsupported
+            />
+          </div>
         </div>
       ) : null}
 

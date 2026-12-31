@@ -144,7 +144,7 @@ export function periodAnchorIso(
   return last;
 }
 
-function startIndexForPeriod(
+export function startIndexForPeriod(
   dates: string[],
   period: OverlayChartPeriod,
   customAnchorIso?: string,
